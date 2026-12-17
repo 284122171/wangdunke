@@ -10,6 +10,8 @@
     ice:   'f6ffff 53faff 009fe7 2751b6',
     sea:   '55e7f2 137fbc 093d78 091e44',
     red:   'ffb167 f44b35 b61d30 6c1232',
+    prism: 'fff0ff ff8fee f021b8 8515ce 313ab3',
+    dusk:  '9c75ff 463590 251a55 0e143c',
     fur:   'ffffff ffeace c9976c'
   };
   const paint = name => Object.hasOwn(materials, name) ? 'url(#fh-' + name + ')' : name;
@@ -192,6 +194,44 @@
     line('M8 24 45 39 93 22M47 80 84 27','#ffe283',2.5) +
     p('M36 35 45 38 54 35V52L45 56 36 52ZM36 79 45 82 54 79V90L45 94 36 90ZM6 22 15 26V41L6 38ZM85 25 94 21V36L85 39ZM85 67 94 63V76L85 79ZM6 65 15 69V81L6 77Z','metal',ink,2) +
     dot(45,46,3,ink) + dot(45,87,2.5,ink);
+
+  // The legendary set shares gold filigree, amethyst and cut crystal.
+  icons.aurora = group('translate(49 50) rotate(-39) scale(.85)',
+    p('M-30 3H-9L-21 41-38 37-29 19-52 11-45-9Z','dusk') +
+    p('M-37 31-18 36-21 42-40 38ZM-45-17H24L32-9H-30L-35 12-53 17-53-13Z','gold') +
+    line('M-27 8-33 29M-15 24Q-6 30 1 11',brass,3) +
+    line('M-28 26-24 17M-46-6V6','#ff77ed',3.5) +
+    p('M-12-16H46V8H-15L-23-2Z','prism',ink,3) +
+    line('M-2-8H39','#fff2ff',4) + line('M-4 2H41','#ff80e4',2.5) +
+    p('M30-21 50-17 55-24 55 13 49 8 30 13 36-1Z','gold') +
+    p('M40-13H48L50 4H40Z','dusk',brown,1.6) + line('M45-9V1',cyan,2.8) +
+    p('M-23-9-39-30-15-23-6-10 23-21 12-5 23 6 3 10-8 17-29 3Z','gold') +
+    flat('M-31-23-17-19-14-12ZM-2-4 14-15 6-4 13 3-1 4Z','dusk') +
+    p('M-13-19-2-4-12 11-24-4Z','prism',ink,2.2) +
+    star(-13,-5,9) + star(52,-8,11) + star(8,-19,6,'#ffbaff'));
+
+  icons.aegis = mirror(p('M24 34 44 64 32 84 10 93 16 68 7 73 14 42Z','red') +
+    line('M15 85 27 69M12 67 16 61',brass,2.6)) +
+    p('M22 23H78L84 49 70 73 74 85 50 95 26 85 30 73 16 49Z','dusk') +
+    p('M30 7Q50 13 70 7L65 26 50 39 35 26Z','gold') +
+    flat('M37 14H63L50 29Z',ink) +
+    mirror(p('M4 44 9 25 5 10 27 18 40 32 25 50 16 46 12 54Z','gold') +
+      p('M9 37 15 29 12 19 25 24 32 32 21 41Z','red',dark,1.8) +
+      p('M26 37 51 50 51 75 24 55 22 48 40 56Z','gold',ink,2) +
+      line('M30 66 48 78M33 78 49 87','#ffb63d',3) +
+      line('M10 15 25 21M29 42 41 49',snow,2)) +
+    p('M50 27 65 43 50 69 35 43Z','gold') +
+    p('M50 33 60 44 50 61 40 44Z','prism',dark,1.6) +
+    flat('M50 35V44H42Z',snow) + star(51,44,7) + star(80,19,10);
+
+  icons.polaris = dot(50,50,39,'gold',ink,3) + dot(50,50,33,'dusk',brown) +
+    [0,90,180,270].map(deg => group('rotate('+deg+' 50 50)',
+      p('M16 16 43 26 50 50 26 43Z','gold',ink,2) +
+      p('M23 23 37 29 29 37Z','prism',dark,1.5) + dot(24,39,2.3,snow))).join('') +
+    p('M50 3 64 36 97 50 64 64 50 97 36 64 3 50 36 36Z','gold',ink,2.5) +
+    p('M50 14 60 40 86 50 60 60 50 86 40 60 14 50 40 40Z','ice',snow,2) +
+    flat('M50 15V50L60 40ZM50 50H85L60 60ZM50 50V85L40 60ZM50 50H15L40 40Z','#174bdc') +
+    dot(50,50,13,'sea',cyan,2) + star(50,50,17) + star(78,22,9);
 
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded',mount,{once:true});

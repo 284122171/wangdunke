@@ -9,8 +9,31 @@ const Outfit = (() => {
     jacket:{name:'绒雪大衣',slot:'armor',cost:{hide1:4,iron1:1},main:'hide',desc:'抵御寒风，提高耐久与营地生产效率。'},
     plate:{name:'寒铁重甲',slot:'armor',cost:{iron1:6,hide1:3},main:'iron',desc:'削减每次受到的伤害，提高耐久。'},
     scope:{name:'极地瞄镜',slot:'charm',cost:{iron1:3,core1:1},main:'iron',desc:'加快换弹，达到 3 星后额外提高攻击。'},
-    pendant:{name:'远航吊坠',slot:'charm',cost:{hide1:3,core1:1},main:'hide',desc:'副本额外获得金币，船队归来多带回冰晶。'}
+    pendant:{name:'远航吊坠',slot:'charm',cost:{hide1:3,core1:1},main:'hide',desc:'副本额外获得金币，船队归来多带回冰晶。'},
+    aurora:{name:'极光铳',slot:'weapon',main:'iron',desc:'极地远征队的珍藏，兼具火力与换弹速度。',source:'冰港尸潮、雪原守卫、无尽尸潮'},
+    aegis:{name:'凛冬战甲',slot:'armor',main:'iron',desc:'重型护甲同时增强耐久和营地生产。',source:'矿洞寻宝、雪橇淘金'},
+    polaris:{name:'北辰星徽',slot:'charm',main:'hide',desc:'随星光导航，强化攻击、换弹和远征收益。',source:'冰海领航、每日海图'}
   };
+  const rankGifts=['','','rifle','jacket','scope','cannon','plate','pendant','rifle'];
+  const lootTable={zombie:'aurora',guard:'aurora',endless:'aurora',mine:'aegis',gold:'aegis',ice:'polaris',daily:'polaris'};
+  const counters=()=>({aurora:0,aegis:0,polaris:0});
+  function grant(s,id) {
+    const g=s.bag.gear[id];
+    if(!g.copies)g.level=g.stars=1;
+    g.copies++;
+    return id;
+  }
+  // Only settled dungeon wins advance a counter. Milestones give the item early.
+  function dungeonDrop(s,mode,milestone) {
+    const id=lootTable[mode];
+    if(!id)return '';
+    if(++s.bag.pity[id]<4 && !milestone)return '';
+    s.bag.pity[id]=0;
+    return grant(s,id);
+  }
+  function rankUp(s) {
+    return grant(s,rankGifts[s.rank]);
+  }
   const skills={
     grenade:{name:'深寒冰爆',desc:'冰爆弹每级增加 1 伤害，减速时间延长 0.15 秒。'},
     repair:{name:'战地抢修',desc:'雪原守卫每级多修复 4 耐久，盾反伤害增加 1。'},
@@ -29,14 +52,22 @@ const Outfit = (() => {
     for(const k in materials) for(const l of qualities)mats[k+l]=0;
     Object.assign(mats,{iron1:10,hide1:6,core1:1,page1:2});
     return {
-      mats,gear:mapKeys(items,()=>({copies:0,level:0,stars:0})),equipped:mapKeys(slots,()=>''),
+      mats,pity:counters(),gear:mapKeys(items,()=>({copies:0,level:0,stars:0})),equipped:mapKeys(slots,()=>''),
       skills:mapKeys(skills,()=>0),talents:mapKeys(talents,()=>0)
     };
+  }
+  function migrate(s) {
+    if(!Object.hasOwn(s,'bag'))s.bag=create();
+    if(!Object.hasOwn(s.bag,'pity')){
+      s.bag.pity=counters();
+      for(const id of Object.keys(s.bag.pity))s.bag.gear[id]={copies:0,level:0,stars:0};
+    }
   }
   const points=s=>Math.min(10,s.rank+Math.floor(Object.values(s.records).flat().reduce((x,y)=>x+y,0)/12));
   const free=s=>points(s)-Object.values(s.bag.talents).reduce((x,y)=>x+y,0);
   function valid(s) {
     const b=s.bag;
+    if(Object.values(b.pity).some(n=>n>3))return false;
     for(const [slot,id] of Object.entries(b.equipped)){
       if(id!=='' && (!Object.hasOwn(items,id)||items[id].slot!==slot||!b.gear[id].copies))return false;
     }
@@ -55,6 +86,9 @@ const Outfit = (() => {
       case 'plate':return {armor:1+grade,hp:level+stars*2};
       case 'scope':return {reload:level+stars*2,attack:stars>=3?1:0};
       case 'pendant':return {coins:level+stars,gem:stars};
+      case 'aurora':return {attack:3+grade,reload:5+level+stars};
+      case 'aegis':return {armor:2+grade,hp:10+level+stars*3,production:level+stars};
+      case 'polaris':return {attack:1+Number(stars>=4),reload:level+stars,coins:level+stars+3,gem:stars+2};
       default:return {};
     }
   }
@@ -104,11 +138,8 @@ const Outfit = (() => {
     }
     if(!Object.hasOwn(items,k))return null;
     const item=items[k], g=b.gear[k], name=item.name, slot=item.slot;
-    if(action==='craft'){
-      return {cost:item.cost,msg:'已锻造'+name,apply:()=>{
-        if(!g.copies)g.level=g.stars=1;
-        g.copies++;
-      }};
+    if(action==='craft' && item.cost){
+      return {cost:item.cost,msg:'已锻造'+name,apply:()=>grant(s,k)};
     }
     if(!g.copies)return null;
     if(action==='wear'){
@@ -132,7 +163,7 @@ const Outfit = (() => {
     const p=plan(s,action,k,n);
     const fail=msg=>({ok:false,msg,sound:'warning'});
     if(!p)return fail('当前无法执行');
-    if(p.spares && s.bag.gear[k].copies<=p.spares)return fail('同款副件不足，请先锻造');
+    if(p.spares && s.bag.gear[k].copies<=p.spares)return fail(items[k].source?'副件不足，继续挑战对应副本':'同款副件不足，请先锻造');
     if(!canPay(s,p.cost))return fail('材料或金币不足');
     for(const [key,value] of Object.entries(p.cost)){
       if(key==='coins')s.coins-=value;
@@ -142,6 +173,7 @@ const Outfit = (() => {
     p.apply();
     return {ok:true,msg:p.msg,sound:action==='wear'?'tap':'upgrade'};
   }
-  return {materials,slots,items,skills,talents,labels,qualities,create,points,free,valid,itemStats,stats,drop,plan,act,count,canPay};
+  return {materials,slots,items,skills,talents,labels,qualities,create,points,free,valid,itemStats,stats,drop,plan,act,count,canPay,
+    rankGifts,lootTable,rankUp,dungeonDrop,migrate};
 })();
 if(typeof module!=='undefined')module.exports=Outfit;

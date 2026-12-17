@@ -102,6 +102,14 @@ async function smoke(browser) {
   assert.equal((await state()).records.ice[0],3);
   assert.equal((await state()).ticks,before);
   await shot('cleared');
+  for(let i=0;i<2;i++){
+    await cmd('start:0');
+    await tap('[data-sail="3"]');
+    await tap('[data-sail="1"]');
+    await win();
+  }
+  await shot('legend');
+  assert.equal((await state()).bag.gear.polaris.copies,1);
   await cmd('start:1');
   await close();
   await openTrial('guard');
@@ -138,6 +146,7 @@ async function smoke(browser) {
   await tap('.profile');
   await cmd('open:captain');
   await cmd('rank');
+  assert.equal((await state()).bag.gear.rifle.copies,1);
   await close();
   assert.equal((await state()).rank,2);
   await tap('nav [data-do="open:trade"]');
@@ -149,8 +158,11 @@ async function smoke(browser) {
 
   await tap('#bag');
   await shot('bag');
+  await cmd('inspect:polaris');
+  assert.equal(await p.locator('[data-do="craft:polaris"]').count(),0);
+  await cmd('wear:polaris');
+  await tap('#back');
   await cmd('inspect:rifle');
-  await cmd('craft:rifle');
   await cmd('wear:rifle');
   await cmd('temper:rifle');
   await cmd('craft:rifle');

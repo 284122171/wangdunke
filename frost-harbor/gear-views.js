@@ -5,6 +5,12 @@
   const title=k=>G.materials[k.slice(0,-1)]+' Lv.'+k.at(-1);
   const mat=k=>'<i class="mat m'+k.at(-1)+'">'+icon(k.slice(0,-1))+'</i>';
   const drops=gain=>Object.entries(gain).map(([k,n])=>'<span class="part">'+mat(k)+title(k)+' ×'+n+'</span>').join('');
+  const reward=(s,result,mode)=>{
+    const id=G.lootTable[mode],item=G.items[id];
+    return result.equipment?
+      '<div class="legendPrize">'+icon(id)+'<span>获得传说装备 · '+item.name+'<small>已放入背包，可穿戴或用于升星</small></span></div>':
+      '<small class="center">再通关 '+(4-s.bag.pity[id])+' 次对应副本可得'+item.name+'</small>';
+  };
   const currency=k=>k==='coins'?'金币':Harbor.names[k]||title(k);
   function cost(s,plan) {
     return '<div class="tags">'+Object.entries(plan.cost).map(([k,n])=>{
@@ -23,11 +29,11 @@
       const g=b.gear[k], worn=b.equipped[item.slot]===k;
       return btn('inspect:'+k,
         '<small>'+G.slots[item.slot]+(worn?' · 已装备':g.copies?' · ×'+g.copies:'')+'</small>'+icon(k)+
-        '<strong>'+item.name+'</strong>'+(g.copies?stars(g.stars)+'<b>Lv.'+g.level+'</b>':'<b>去锻造</b>'),
-        'gearTile '+(worn?'worn':g.copies?'owned':'blueprint'));
+        '<strong>'+item.name+'</strong>'+(g.copies?stars(g.stars)+'<b>Lv.'+g.level+'</b>':item.source?'<b>副本 '+b.pity[k]+'/4</b>':'<b>去锻造</b>'),
+        'gearTile '+(worn?'worn':g.copies?'owned':'blueprint')+(item.source?' legendary':''));
     }).join('');
     return '<div class="row"><h3>装备库</h3><b>金币 '+s.coins+'</b></div><div class="gearGrid">'+cards+'</div>'+
-      '<small>点装备查看锻造、穿戴、强化和升星。每类可装备一件，武器同时强化枪械和车队。</small>'+
+      '<small>船长升级赠送普通装备。金色传说装备仅从副本掉落，点装备查看来源。每类可穿戴一件。</small>'+
       '<div class="box"><h3>当前装备与天赋加成</h3><div class="boosts">'+boosts(G.stats(s),true)+'</div></div>'+
       btn('open:captain','船长成长 · Lv.'+s.rank,'navBtn');
   }
@@ -45,11 +51,12 @@
       (own?stars(g.stars)+' Lv.'+g.level+'<small>副件 '+(g.copies-1)+' 件</small>':'<small>未拥有 · 初始属性</small>')+
       line(g.level||1,g.stars||1)+'</div></div><small>'+item.desc+'</small>'+
       (own?btn('wear:'+k,worn===k?'卸下':worn?'替换'+G.items[worn].name:'装备','cyan'):'')+
-      '<small>下方材料和金币按持有量 / 需求量显示。</small>'+
+      (item.source?'<div class="box"><h3>传说 · 副本专属</h3><small>'+item.source+'</small><small>对应副本合计每胜 4 次必掉一件。首次打通第 3、6、9、12 关或击退无尽首领也必掉，获得后重新计数。</small><b>当前进度 '+s.bag.pity[k]+' / 4</b></div>':'')+
+      (own||!item.source?'<small>下方材料和金币按持有量 / 需求量显示。</small>':'')+
       (own?actionBox('temper',g.level<10?'强化至 Lv.'+(g.level+1):'等级','强化',line(g.level+1,g.stars))+
         actionBox('promote',g.stars<5?'合成至 '+(g.stars+1)+' 星':'星级','升星',line(g.level,g.stars+1)):'')+
-      actionBox('craft',own?'锻造同款副件':'锻造首件','锻造')+
-      btn('openForge','查看材料合成','navBtn')];
+      (item.source?btn('open:trials','前往副本','gold'):actionBox('craft',own?'锻造同款副件':'锻造首件','锻造'))+
+      (own||!item.source?btn('openForge','查看材料合成','navBtn'):'')];
   }
   function forge(s,selected) {
     const sources={iron:'冰港尸潮、矿洞寻宝和补给',hide:'雪橇淘金、雪原守卫和远征',core:'三星通关、远征和补给',page:'冰海领航、无尽尸潮和补给'};
@@ -82,5 +89,5 @@
     const body=tab==='equipment'?equipment(s):tab==='forge'?forge(s,ui.material||'iron1'):training(s,tab==='talents');
     return ['船长背包','<div class="actionGroup gearTabs">'+nav+'</div>'+body];
   }
-  window.gearViews={bag,detail,drops};
+  window.gearViews={bag,detail,drops,reward};
 })();

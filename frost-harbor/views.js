@@ -158,12 +158,13 @@
       case 'captain':return ['船长成长',card('captain',`领航员 · Lv.${s.rank}`,'挑战副本赢得勋章，提高营地产量，强化车队与武器。')+
         `<div class="box"><div class="split"><b>已获得星星</b><b>${H.starCount(s)} / ${H.maxStars}</b></div><div class="split"><b>可用勋章</b><b>${s.medals}</b></div><div class="split"><b>营地产量加成</b><b class="ok">+${(s.rank-1)*5}%</b></div></div>
         <p>每次升级增加 5% 产量。雪原守卫中，车队耐久 +4、弩箭伤害 +1、火炮伤害 +2。冰港尸潮中，防线耐久 +5、步枪弹匣容量 +2，每两级霰弹枪弹匣容量 +1。</p>`+
+        (s.rank<8?'<div class="line lootStrip">'+gearIcon(Outfit.rankGifts[s.rank+1])+'<span>下次升级赠送 · '+Outfit.items[Outfit.rankGifts[s.rank+1]].name+'</span></div>':'')+
         button('rank',s.rank>=8?'船长已满级':'升级 · 消耗 '+(s.rank*2)+' 枚勋章','gold',s.rank>=8||s.medals<s.rank*2)+button('open:trials','前往副本','cyan')];
-      case 'levels':return [H.trialNames[trial],`<div class="row"><h3>选择关卡</h3><b>★ ${s.records[trial].reduce((n,b)=>n+b,0)} / 36</b></div><div class="stageGrid">`+
+      case 'levels':return [H.trialNames[trial],`<div class="line lootStrip">${gearIcon(Outfit.lootTable[trial])}<span>传说 · ${Outfit.items[Outfit.lootTable[trial]].name}<small>每胜 4 次或首通第 3、6、9、12 关掉落</small></span><b>${s.bag.pity[Outfit.lootTable[trial]]}/4</b></div><div class="row"><h3>选择关卡</h3><b>★ ${s.records[trial].reduce((n,b)=>n+b,0)} / 36</b></div><div class="stageGrid">`+
         s.records[trial].map((n,i)=>button('start:'+i,`<b>${String(i+1).padStart(2,'0')}</b>${stars(n)}`,n?'cleared':'',!!i&&!s.records[trial][i-1])).join('')+
         '</div><small>依次通关解锁下一关，已通关的关卡可以再次挑战。</small>'+button('open:captain','船长 Lv.'+s.rank+' · 强化能力','navBtn')];
       case 'won':return ['关卡完成',`<div class="hero big">${art('chest')}</div><h3 class="center">${ui.stageTitle}</h3>${result.stars?'<div class="rating">'+stars(result.stars)+'</div>':''}<div class="wallet">${items(result.gain)}</div>
-        <div class="drops">${gearViews.drops(result.materials)}</div><p class="center">获得 ${result.medals} 枚勋章 · 共持有 ${s.medals} 枚</p>`+
+        <div class="drops">${gearViews.drops(result.materials)}</div><p class="center">获得 ${result.medals} 枚勋章 · 共持有 ${s.medals} 枚</p>${gearViews.reward(s,result,ui.challenge||trial)}`+
         `<p class="center">获得 ${result.coins} 枚金币 · 可在商会兑换物资</p>`+
         (result.bonus?'<p class="ok">'+result.bonus+'</p>':'')+
         (ui.challenge?

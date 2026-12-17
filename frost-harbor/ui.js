@@ -7,8 +7,9 @@
   const updateScene=createScene($('effects'));
   const key='frost-harbor.v1';
   const ui={sound:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,speed:1,saved:true,selected:0};
-  let s=H.create();
+  let s=H.create(), sync;
   try{
+    sync=HarborSync.create(localStorage,key,H.restore);
     const save=localStorage.getItem(key);
     if(save){
       const restored=H.restore(save);
@@ -23,10 +24,14 @@
   } catch {ui.saved=false}
   function save(){
     try {
-      localStorage.setItem(key,JSON.stringify(s));
+      sync??=HarborSync.create(localStorage,key,H.restore);
+      sync.save(s);
       localStorage.setItem(key+'.options',JSON.stringify({sound:ui.sound,motion:ui.motion}));
       ui.saved=true;
-    }catch{ ui.saved=false }
+    }catch(error){
+      if(ui.saved)message(error.code==='CONFLICT'?'其他窗口已更新存档，请导出备份后再刷新':'无法自动保存，请点头像导出存档');
+      ui.saved=false;
+    }
   }
   let stack=[],teardown=null, messageId, lastPanel;
   const current=()=>stack.at(-1);

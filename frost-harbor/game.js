@@ -114,7 +114,7 @@ const Harbor = (() => {
     try {
       const s = JSON.parse(raw);
       if(s?.v===1 && !Object.hasOwn(s,'journey')) s.journey=journeyStart();
-      if(s?.v===1 && !Object.hasOwn(s,'bag')) s.bag=gear.create();
+      if(s?.v===1)gear.migrate(s);
       function valid(x, schema) {
         if (Array.isArray(schema)) return Array.isArray(x) && (schema===template.log || x.length===schema.length) && schema.every((v,i)=>valid(x[i],v));
         if (schema === null) return true;
@@ -286,11 +286,15 @@ const Harbor = (() => {
         if(!Number.isInteger(k) || !achievements[k] || s.awards[k] || !achievements[k][2](s)) return fail('尚不可领取');
         s.awards[k]=true;
         return done('成就奖励','quest',achievements[k][3]);
-      case 'rank':
+      case 'rank': {
         if(s.rank>=8 || s.medals<s.rank*2) return fail('勋章不足或已满级');
         s.medals-=s.rank*2;
         s.rank++;
-        return done('船长升至 '+s.rank+' 级','upgrade');
+        const equipment=gear.rankUp(s);
+        const msg='船长升至 '+s.rank+' 级，获赠'+gear.items[equipment].name;
+        note(s,msg);
+        return {...done(msg,'upgrade'),equipment};
+      }
       case 'gift':
         if(s.day===s.gift) return fail('今日补给已领取');
         s.gift=s.day;
@@ -313,7 +317,8 @@ const Harbor = (() => {
     change(s,gain);
     note(s,trialNames[k]+' 第 '+(stage+1)+' 关 · '+stars+' 星');
     s.started=true;
-    return {stars,medals,gain,coins,materials:gear.drop(s,k,stars),bonus:progress(s,'clears',k)};
+    const equipment=gear.dungeonDrop(s,k,old===0&&(stage+1)%3===0);
+    return {stars,medals,gain,coins,equipment,materials:gear.drop(s,k,stars),bonus:progress(s,'clears',k)};
   }
 
   // The attempt number prevents a late callback from settling an earlier wave twice.
@@ -335,7 +340,8 @@ const Harbor = (() => {
     change(s,gain);
     s.started=true;
     note(s,daily?'破解今日海图':'守住无尽尸潮第 '+wave+' 波');
-    return {stars:daily?stars:0,coins,medals,gain,materials:gear.drop(s,mode,daily?stars:bonusWave?3:1),bonus:progress(s,'clears',daily?'ice':'zombie')};
+    const equipment=gear.dungeonDrop(s,mode,bonusWave);
+    return {stars:daily?stars:0,coins,medals,gain,equipment,materials:gear.drop(s,mode,daily?stars:bonusWave?3:1),bonus:progress(s,'clears',daily?'ice':'zombie')};
   }
 
   function tick(s) {

@@ -341,3 +341,7 @@ dialog #notice {position:fixed;top:auto;bottom:calc(5% + var(--safe-bottom))}
 @media(min-aspect-ratio:21/20) and (max-height:560px) {
   #bag {width:min(5.5vw,9dvh);top:120%}
 }
+.gearTile.legendary {background:radial-gradient(ellipse at center 38%,#916029,#422746 73%);border-color:#eabc59;color:#ffe296}
+.gearTile.legendary.worn {box-shadow:0 0 9px #ffec88,inset 0 0 0 2px #fff5ad}
+.legendPrize,.lootStrip {display:flex;align-items:center;justify-content:center;gap:.7em;padding:.5em;background:linear-gradient(120deg,#533452aa,#372936aa);border:1px solid #bc8b56;border-radius:12px;color:#ffe39e;font-size:.91em}
+.legendPrize .gearIcon,.lootStrip .gearIcon {width:3em;height:3em}
