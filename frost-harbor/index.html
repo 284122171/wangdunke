@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#092039">
+  <title>极寒灯塔 · 避风港</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="极寒灯塔">
+    <div id="world">
+      <div id="places"></div>
+      <canvas id="effects" aria-hidden="true"></canvas>
+      <div id="markers"></div>
+    </div>
+    <header>
+      <button class="profile" data-do="open:profile" aria-label="船长档案与暂停">
+        <span class="brand">极寒灯塔<small>避风港</small></span>
+        <span class="portrait" data-art="avatar"></span>
+        <span class="badge" id="badge"></span>
+      </button>
+      <div class="resources steel" id="resources"></div>
+      <button id="bag" class="round metal" data-do="open:bag" aria-label="背包与装备"></button>
+      <button id="weather" class="weather steel" data-do="open:weather" aria-label="天气与过夜条件">
+        <span data-symbol="snow"></span><b id="temp"></b><i></i><span id="sky"></span><strong id="day"></strong>
+      </button>
+      <div class="actions">
+        <button data-do="open:mail" aria-label="港口来信与玩法" id="mail" class="round" data-art="mail"></button>
+        <button data-do="open:gift" aria-label="每日补给" id="gift" class="round" data-art="gift"></button>
+        <button data-do="open:trials" aria-label="挑战副本" id="trials" class="round" data-art="scroll"></button>
+        <button data-do="sound" aria-label="音效" id="sound" class="round metal"></button>
+      </div>
+    </header>
+    <footer>
+      <button class="mission" data-do="open:goal">
+        <span data-art="compass"></span>
+        <span class="questText"><small id="chapter"></small><b id="quest"></b></span>
+        <span class="arrow"></span>
+      </button>
+      <button class="build gold" data-do="open:build"><span data-art="hammer"></span>建造</button>
+      <nav aria-label="营地功能">
+        <button data-do="open:map"><span data-art="map"></span>海图</button>
+        <button data-do="open:crew"><span data-art="crew"></span>居民</button>
+        <button data-do="home" class="home" aria-label="营地总览"><span data-art="helm"></span>营地</button>
+        <button data-do="open:voyage" id="expedition"><span data-art="axes"></span>远征</button>
+        <button data-do="open:trade"><span data-art="banner"></span>商会</button>
+      </nav>
+    </footer>
+    <div id="particles"></div>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panelHead">
+      <button data-do="back" class="round metal" aria-label="返回" data-symbol="back" id="back"></button>
+      <h2 id="panelTitle"></h2>
+      <button data-do="close" class="round metal" aria-label="关闭" data-symbol="close"></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script src="gear.js"></script>
+  <script src="game.js"></script>
+  <script src="art.js"></script>
+  <script src="gear-art.js"></script>
+  <script src="gear-views.js"></script>
+  <script src="audio.js"></script>
+  <script src="villagers.js"></script>
+  <script src="scene.js"></script>
+  <script src="ice.js"></script>
+  <script src="guard.js"></script>
+  <script src="mine.js"></script>
+  <script src="zombie.js"></script>
+  <script src="gold.js"></script>
+  <script src="views.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
