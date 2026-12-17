@@ -37,6 +37,7 @@ async function smoke(browser) {
     await cmd('start:0');
   };
   await p.goto(url);
+  await tap("#toCamp");
   await p.waitForSelector('#mark-mill');
   for(const selector of ['#world','.hud','.atlas']) {
     assert.match(await p.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundImage),/^url\("blob:/);

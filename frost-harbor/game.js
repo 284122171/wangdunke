@@ -98,6 +98,8 @@ const Harbor = (() => {
     ['长夜守望','守住港口 7 天',s=>s.day>7,{wood:200,gem:40}],
     ['极光传说','集齐全部 '+maxStars+' 颗星',s=>starCount(s)===maxStars,{gem:100}]
   ];
+  const newField=()=>({x:1200,y:930,hp:100,clock:0,kills:0,round:1,trees:0,ores:0,defeated:0,
+    burning:false,rests:null});
   function create() {
     return {
       v:1, started:false, day:1, elapsed:0, ticks:0, heat:72, stock:{wood:48,food:36,coal:24,gem:15},
@@ -106,7 +108,7 @@ const Harbor = (() => {
       trip:null, trips:0, visited:[false,false,false], goal:0, gift:0, fires:0, woodTaken:0, read:false,
       rank:1, medals:0, coins:0, awards:achievements.map(()=>false), journey:journeyStart(), bag:gear.create(),
       records:Object.fromEntries(Object.keys(trialNames).map(k=>[k,Array(stages).fill(0)])),
-      blocked:false, victory:false, log:['破冰船已靠岸。守住灯塔，渡过三场暴风雪。']
+      blocked:false, victory:false, field:newField(), log:['破冰船已靠岸。守住灯塔，渡过三场暴风雪。']
     };
   }
 
@@ -115,6 +117,7 @@ const Harbor = (() => {
       const s = JSON.parse(raw);
       if(s?.v===1 && !Object.hasOwn(s,'journey')) s.journey=journeyStart();
       if(s?.v===1)gear.migrate(s);
+      if(s?.v===1 && !Object.hasOwn(s,'field'))s.field=newField();
       function valid(x, schema) {
         if (Array.isArray(schema)) return Array.isArray(x) && (schema===template.log || x.length===schema.length) && schema.every((v,i)=>valid(x[i],v));
         if (schema === null) return true;
@@ -130,6 +133,10 @@ const Harbor = (() => {
           Object.values(s.level).some(n=>n<1 || n>MAX_LEVEL) || jobs.some(k=>s.crew[k]>5 || s.bin[k]>capacity(s,k)) ||
           (s.trip!==null && (!valid(s.trip,{id:0,left:0,total:0}) || !routes[s.trip.id] || s.trip.left>s.trip.total ||
             ![routes[s.trip.id].time,duration(s,s.trip.id)].includes(s.trip.total)))) return null;
+      const f=s.field;
+      if(f.x<64||f.y<64||f.x>2336||f.y>1736||f.hp>300||f.round<1||
+        (f.rests!==null && (!Array.isArray(f.rests)||f.rests.length>512||
+          f.rests.some(e=>!valid(e,[0,0])||e[0]>999||e[1]>f.clock+150))))return null;
       const active=season(s);
       if(!gear.valid(s) || s.journey.chart>s.day || (active
         ? active.targets.some(([id,,n])=>s.journey.week[id]>n)

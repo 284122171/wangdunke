@@ -35,7 +35,20 @@
   }
   let stack=[],teardown=null, messageId, lastPanel;
   const current=()=>stack.at(-1);
-  const paused=()=>document.hidden || stack.some(p=>['trials','levels','playing','won','reset','profile','captain','confirm','victory','bag'].includes(p));
+  let onFoot=location.hash!=='#camp';
+  const paused=()=>onFoot || document.hidden || stack.some(p=>['trials','levels','playing','won','reset','profile','captain','confirm','victory','bag'].includes(p));
+  const patrol=createPatrol({state:()=>s,save,options:ui,active:()=>onFoot&&!document.hidden&&!panel.open});
+  function switchMode(){
+    if(panel.open)dismiss();
+    onFoot=location.hash!=='#camp';
+    $('game').hidden=onFoot;
+    $('wild').hidden=!onFoot;
+    document.body.classList.toggle('onFoot',onFoot);
+    notice.replaceChildren();
+    hud();
+    if(!onFoot&&s.victory)go('victory');
+  }
+  window.addEventListener('hashchange',switchMode);
   const compact=n=>n<1000?n:n<1e6?(n/1000).toFixed(n<10000?1:0)+'K':(n/1e6).toFixed(1)+'M';
   let lastWeather='',layoutId='';
   const html=(el,str)=>{if(el._mark!==str){el.innerHTML=str;el._mark=str}};
@@ -47,6 +60,7 @@
     messageId=setTimeout(()=>notice.replaceChildren(),2250);
   }
   function syncScene(){
+    patrol.update();
     updateScene({wide:!vertical.matches,storm:H.storm(s),heat:s.heat,level:s.level.tower,motion:ui.motion,paused:paused()});
   }
   function playEffect(key,name){
@@ -110,6 +124,7 @@
     text($('badge'),s.rank);
     const sound=$('sound');
     html(sound,svg(ui.sound?'sound':'mute'));
+    html($('wildSound'),svg(ui.sound?'sound':'mute'));
     sound.setAttribute('aria-label',ui.sound?'关闭声音':'开启声音');
     for(const [k,name] of Object.entries(H.names)){
       text($('res-'+k),compact(s.stock[k]));
@@ -280,6 +295,8 @@
     const [a,k,d]=command.split(':');
     audio.play('tap');
     switch(a){
+      case 'camp':location.hash='camp';return;
+      case 'field':location.hash='field';return;
       case 'open':
         if(k==='bag')ui.bagTab='equipment';
         return go(k);
@@ -307,7 +324,7 @@
         s=a==='reset'?H.create():ui.pending;
         ui.speed=1;ui.pending=null;ui.selected=0;
         dismiss();save();
-        if(s.victory)go('victory');
+        if(!onFoot&&s.victory)go('victory');
         return message(a==='reset'?'新的航程开始了':'存档已导入');
       case 'levels':ui.trial=k;return go('levels');
       case 'start':return startStage(+k);
@@ -343,6 +360,7 @@
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
   });
   $('bag').innerHTML=gearIcon('bag');
+  $('wildBag').firstElementChild.innerHTML=gearIcon('bag');
   for(const el of document.querySelectorAll('[data-art]'))el.innerHTML=art(el.dataset.art);
   for(const el of document.querySelectorAll('[data-symbol]'))el.innerHTML=svg(el.dataset.symbol);
   $('resources').innerHTML=Object.entries(H.names).map(([k,name])=>`<button data-do="open:camp" aria-label="${name}库存">${art(k)}<b id="res-${k}"></b></button>`).join('')+'<button class="plus" aria-label="物资兑换" data-do="open:trade">+</button>';
@@ -358,8 +376,7 @@
     hud();paintPanel();save();
   },1000);
   audio.enable(ui.sound);
-  hud();
-  if(s.victory)go('victory');
+  switchMode();
   if(ui.invalid)message('存档无法读取，已在本机保留原始数据');
   if(!ui.saved)message('浏览器未提供存储，可点头像导出进度');
 })();

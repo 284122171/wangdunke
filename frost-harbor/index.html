@@ -5,10 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#092039">
   <title>极寒灯塔 · 避风港</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <section id="wild" aria-label="雪原巡逻" hidden>
+    <canvas id="trail" aria-label="雪原，点击地面行走，点冰尸射击，靠近资源自动采集"></canvas>
+    <div class="trailTop">
+      <button class="vitals" data-do="open:profile" aria-label="船长与暂停">
+        <span data-art="avatar"></span>
+        <span class="life"><b id="pilot"></b><span><i id="lifeFill"></i><strong id="lifeValue"></strong></span></span>
+      </button>
+      <div class="supply">
+        <span><i class="coinIcon"></i><b id="fieldCoins"></b></span>
+        <span><i data-art="wood"></i><b id="fieldWood"></b></span>
+        <span><i data-art="coal"></i><b id="fieldCoal"></b></span>
+      </div>
+      <div class="trailLinks">
+        <button id="wildSound" class="metal round" data-do="sound" aria-label="音效"></button>
+        <button id="wildBag" class="trailLink" data-do="open:bag"><i></i>背包</button>
+        <button id="toCamp" class="trailLink" data-do="camp"><i data-art="tower"></i>营地</button>
+      </div>
+    </div>
+    <div class="trailGoal"><i data-art="compass"></i><div><small id="patrolNo"></small><b id="patrolTask"></b></div></div>
+    <div id="directionHint"></div>
+    <div id="fieldStick" aria-label="拖动摇杆移动"><div id="fieldKnob"></div></div>
+    <div class="moves">
+      <button id="fire" aria-label="按住射击">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><path d="M24 3v10m0 22v10M3 24h10m22 0h10"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>
+        <b>射击</b>
+      </button>
+      <button id="dash" aria-label="闪避"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M4 8h13l11 16L17 40H4l12-16zm18 0h12l11 16-11 16H22l12-16z"/></svg><b>闪避</b></button>
+      <button id="use"><span data-symbol="snow"></span><b>冰爆</b></button>
+    </div>
+  </section>
   <main id="game" aria-label="极寒灯塔">
+    <button id="toField" class="gold" data-do="field">返回雪原</button>
     <div id="world">
       <div id="places"></div>
       <canvas id="effects" aria-hidden="true"></canvas>
@@ -73,6 +105,15 @@
   <script src="zombie.js"></script>
   <script src="gold.js"></script>
   <script src="views.js"></script>
+  <script src="field-map.js"></script>
+  <script src="navigation.js"></script>
+  <script src="snowfield.js"></script>
+  <script src="ranger.js"></script>
+  <script src="walkers.js"></script>
+  <script src="field-input.js"></script>
+  <script src="field.js"></script>
+  <script src="field-view.js"></script>
+  <script src="patrol.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>
