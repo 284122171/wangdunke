@@ -2,6 +2,10 @@
 // Timing is expressed in active gameplay seconds, independent of refresh rate.
 (() => {
   'use strict';
+  const en = typeof harborEnglish !== 'undefined' && harborEnglish;
+  const t = (zh, eng) => en ? eng : zh;
+  const flashes = {gold:'+1', hit:t('撞击','Hit!'), magnet:t('磁力','Magnet'), shield:t('护盾','Shield')};
+  const controls = {ready:t('出发','Start'), paused:t('继续','Resume'), running:t('暂停','Pause'), lost:t('重试','Retry')};
   const paths = [
     '11220021','110021022','1220112001','10201122010',
     '112201021020','1100210220121','12201120012012','110020102210102',
@@ -278,7 +282,7 @@
         c.translate(column(flash.lane,1),line-48-dt*40);
         for(let i=0;i<7;i++)dot(Math.sin(i*2.7)*44*dt,Math.cos(i*2.7)*43*dt,3,hit?'#fd4c40':'#fff831');
         c.font='bold 25px sans-serif';c.textAlign='center';
-        const label={gold:'+1',hit:'撞击',magnet:'磁力',shield:'护盾'}[flash.kind];
+        const label=flashes[flash.kind];
         c.strokeStyle='#543014'; c.lineWidth=4;c.strokeText(label,0,0);
         c.fillStyle=hit?'#ffada4':'#ffec86';c.fillText(label,0,0);
         c.restore();
@@ -298,6 +302,9 @@
     #content .sled-meter i {display:block;height:100%;background:#ffcd56}
     #content .sled-controls {width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
     #content .sled-controls button {padding:.4em;font-size:1em}
+    #content .sled-run[lang=en] .sled-controls button {padding-inline:.17em}
+    #content .sled-run[lang=en] .sled-banner {line-height:1.25;text-wrap:balance}
+    #content .sled-run[lang=en] .sled-tip {min-height:4.35em;display:grid;align-items:center}
     #content .sled-tip {font-size:.92em;text-align:center;color:#c6e2f7;line-height:1.45}
     @media(min-width:480px) and (max-height:520px) {
       #content .sled-run {grid-template-columns:48% auto;align-items:center}
@@ -308,15 +315,15 @@
 
   function start(root,stage,win) {
     const track=course(stage);
-    root.innerHTML=`<style>${css}</style><div class="sled-run">
+    root.innerHTML=`<style>${css}</style><div class="sled-run" lang="${t('zh-CN','en')}">
       <div class="sled-hud"><b></b><span class="sled-lives"></span><span class="sled-status"></span></div>
       <div class="sled-track">
-        <canvas width="864" height="980" aria-label="雪道，左右滑动或点击切换路线"></canvas>
+        <canvas width="864" height="980" aria-label="${t('雪道，左右滑动或点击切换路线','Sled trail. Swipe left or right, or tap to change lanes.')}"></canvas>
         <div class="sled-banner" role="status"></div><div class="sled-meter"><i></i></div>
       </div>
       <div class="sled-tip"></div>
-      <div class="sled-controls"><button class="cyan" aria-label="向左换道">向左</button><button class="gold">出发</button>
-      <button class="cyan" aria-label="向右换道">向右</button></div>
+      <div class="sled-controls"><button class="cyan" aria-label="${t('向左换道','Move left')}">${t('向左','Left')}</button><button class="gold">${controls.ready}</button>
+      <button class="cyan" aria-label="${t('向右换道','Move right')}">${t('向右','Right')}</button></div>
     </div>`;
     const find=s=>root.querySelector(s);
     const canvas=find('canvas'), banner=find('.sled-banner'), lives=find('.sled-lives');
@@ -329,18 +336,24 @@
       const running=mode==='running';
       const count=run.coins;
       const goal=track.need;
-      score.textContent=count>=goal?'达标 · '+count+' 枚':'金币 '+count+' / '+goal;
+      score.textContent=count>=goal?t('达标 · '+count+' 枚','✓ '+count+' coins'):t('金币 ','Coins ')+count+' / '+goal;
       lives.textContent='♥'.repeat(run.lives)+'♡'.repeat(3-run.lives);
-      lives.setAttribute('aria-label','剩余体力 '+run.lives);
-      status.textContent=run.magnet>run.time?'磁力 '+Math.ceil(run.magnet-run.time)+' 秒':
-        run.shield?'护盾就绪':'剩余 '+Math.max(0,Math.ceil(track.end-run.time))+' 秒';
+      lives.setAttribute('aria-label',t('剩余体力 ','Lives left ')+run.lives);
+      const seconds=Math.max(0,Math.ceil(track.end-run.time));
+      status.textContent=run.magnet>run.time?t('磁力 ','Magnet ')+Math.ceil(run.magnet-run.time)+t(' 秒','s'):
+        run.shield?t('护盾就绪','Shield on'):t('剩余 '+seconds+' 秒',seconds+'s left');
       left.disabled=right.disabled=!running;
-      go.textContent={ready:'出发',paused:'继续',running:'暂停',lost:'重试'}[mode];
+      go.textContent=controls[mode];
       banner.hidden=running;
-      banner.textContent=mode==='lost'?(run.lives?'金币不足，再试一次':'雪橇受损，再试一次'):
-        mode==='paused'?'已暂停':'收集 '+goal+' 枚金币并抵达终点';
-      find('.sled-tip').textContent=running?'跟随金币，避开岩石和木桩。磁铁吸金，护盾挡一次撞击。':
-        '点按雪道、左右滑动或按方向键换道。收集 '+Math.ceil(track.total*.88)+' 枚金币可获三星。';
+      banner.textContent=mode==='lost'?
+        (run.lives?t('金币不足，再试一次','Too few coins. Try again!'):t('雪橇受损，再试一次','Sled wrecked. Try again!')):
+        mode==='paused'?t('已暂停','Paused'):t('收集 '+goal+' 枚金币并抵达终点','Finish with '+goal+' coins or more.');
+      const goldGoal=Math.ceil(track.total*.88);
+      find('.sled-tip').textContent=running?
+        t('跟随金币，避开岩石和木桩。磁铁吸金，护盾挡一次撞击。',
+          'Dodge rocks and stumps. Magnets pull coins in. Shields block one hit.') :
+        t('点按雪道、左右滑动或按方向键换道。收集 '+goldGoal+' 枚金币可获三星。',
+          'Tap, swipe or use the arrow keys to switch lanes. Collect '+goldGoal+' coins for 3 stars.');
     }
     function update(ts) {
       if(mode!=='running') return;
@@ -426,6 +439,6 @@
     };
   }
 
-  if(typeof window!=='undefined')window.goldTrial={name:'雪橇淘金',count:paths.length,start};
+  if(typeof window!=='undefined')window.goldTrial={name:t('雪橇淘金','Gold Rush'),count:paths.length,start};
   if(typeof module!=='undefined')module.exports={course,newRun,advance,stars,count:paths.length};
 })();

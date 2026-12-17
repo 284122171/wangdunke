@@ -64,6 +64,7 @@ test('a patrol can harvest, fight, light the beacon and finish the first boss af
   assert.equal(s.stock.coal, coal + 16);
   assert.equal(s.bag.mats.iron1, iron + 1);
 
+  until(() => !w.safe, {y:1});
   until(() => s.field.defeated >= 3, {fire:true});
   const beacon = w.objective().target;
   assert.equal(beacon, w.map.beacons[0]);
@@ -119,9 +120,11 @@ test('early beacon use is gated and ice burst cannot be spammed', () => {
 });
 
 test('rescue returns a fallen player to the tower at full health with temporary protection', () => {
-  const {s, w, until, events, checkpoint} = patrol();
+  const injured=H.create();
+  Object.assign(injured.field,{x:1235,y:1090});
+  const {s, w, until, events, checkpoint} = patrol(injured);
   s.field.hp = 1;
-  w.command(1235, 975, 'tap');
+  w.goTo({x:1235,y:1090});
   until(() => events.includes('rescue'));
   assert.equal(s.field.hp, 0);
   assert.ok(w.retreat > 0);

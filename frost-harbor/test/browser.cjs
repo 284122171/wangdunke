@@ -7,7 +7,7 @@ const {readFileSync}=require('node:fs');
 const H=require('../game.js');
 
 async function smoke(browser) {
-  const errors=[], context=await browser.newContext({
+  const errors=[], context=await browser.newContext({locale:'zh-CN',
     viewport:{width:390,height:844}, hasTouch:true, isMobile:true, offline:true
   });
   const p=await context.newPage();

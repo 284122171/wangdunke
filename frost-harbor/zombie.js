@@ -1,6 +1,8 @@
 // Ice Harbor siege. Positions are in logical canvas units; all timing is in seconds.
 (() => {
   'use strict';
+  const en=typeof harborEnglish!=='undefined'&&harborEnglish;
+  const t=(zh,eng)=>en?eng:zh;
   const W=400, H=380, WALL=310;
   const waves=[
     'wwwwwwwwww', 'wwrwwrwwwrww', 'wwrwawwwrwbww',
@@ -9,24 +11,28 @@
     'warwarrrwwaaawwwrrwwrwar', 'wwrrwaraawrraarwwrwwawarwa', 'arwwrawrrwaawrrwwbwrwwaarwrr'
   ];
   const types={
-    w:{name:'冻尸',hp:5,speed:36,size:1,hit:14,coat:'#297a8c',skin:'#88d8ad'},
-    r:{name:'疾行尸',hp:3,speed:56,size:.86,hit:12,coat:'#c04a3c',skin:'#a5de75'},
-    a:{name:'铁甲尸',hp:12,speed:29,size:1.18,hit:23,coat:'#62559e',skin:'#85ccdb'},
-    b:{name:'冰角尸王',hp:32,speed:18,size:1.69,hit:60,coat:'#63345e',skin:'#67cdda'}
+    w:{name:t('冻尸','Walker'),hp:5,speed:36,size:1,hit:14,coat:'#297a8c',skin:'#88d8ad'},
+    r:{name:t('疾行尸','Runner'),hp:3,speed:56,size:.86,hit:12,coat:'#c04a3c',skin:'#a5de75'},
+    a:{name:t('铁甲尸','Brute'),hp:12,speed:29,size:1.18,hit:23,coat:'#62559e',skin:'#85ccdb'},
+    b:{name:t('冰角尸王','Frosthorn'),hp:32,speed:18,size:1.69,hit:60,coat:'#63345e',skin:'#67cdda'}
   };
   const guns=[
-    {name:'步枪',interval:.144,reload:1.16,power:3},
-    {name:'霰弹枪',interval:.48,reload:1.45,power:8}
+    {name:t('步枪','Rifle'),interval:.144,reload:1.16,power:3},
+    {name:t('霰弹枪','Shotgun'),interval:.48,reload:1.45,power:8}
   ];
   // The checkpoint alone reproduces a wave. Late waves vary formation instead of
   // continually raising health, movement speed or spawn frequency.
   const formations = [
-    ['疾行先锋','红衣疾行尸居多，先守住近处。','rwwrr','wrwrw'],
-    ['铁甲纵队','铁甲尸耐打，切换霰弹枪近距集火。','awwwr','wwarw'],
-    ['双线突袭','敌人结伴来袭，冰爆弹能减速全场。','rwawr','wwrwa'],
-    ['极夜巡防','敌群交替来袭，趁间隙提前换弹。','wwarw','rwwwr']
+    [t('疾行先锋','Runner Rush'),t('红衣疾行尸居多，先守住近处。','Shoot the nearest red runners first.'),'rwwrr','wrwrw'],
+    [t('铁甲纵队','Iron Guard'),t('铁甲尸耐打，切换霰弹枪近距集火。','Use the shotgun on armored brutes up close.'),'awwwr','wwarw'],
+    [t('双线突袭','Twin Strike'),t('敌人结伴来袭，冰爆弹能减速全场。','Enemies arrive in pairs. Use Ice Blast to slow them.'),'rwawr','wwrwa'],
+    [t('极夜巡防','Night Watch'),t('敌群交替来袭，趁间隙提前换弹。','Reload between groups.'),'wwarw','rwwwr']
   ];
-  const perks = [['扩容','步枪 +8 · 霰弹 +2'],['急冻','冰爆冷却 5 秒'],['加固','耐久 +20']];
+  const perks = [
+    [t('扩容','Ammo'),t('步枪 +8 · 霰弹 +2','+8 rifle<br>+2 shotgun')],
+    [t('急冻','Ice Blast'),t('冰爆冷却 5 秒','5s cooldown')],
+    [t('加固','Reinforce'),t('耐久 +20','+20 HP')]
+  ];
   function endlessPlan(completed) {
     const wave=completed+1, level=Math.min(9,Math.floor(completed*.7));
     let seed=wave%2147483646+1;
@@ -44,7 +50,7 @@
     if(wave%15===0) enemies[Math.floor(count*.19)]='b';
     const bosses=wave%15===0?2:wave%3===0?1:0;
     return {wave, level, pattern:enemies.join(''), mode, offset:random(5), direction:random(2)?3:2,
-      title:bosses===2?'双王围城':bosses?'冰角尸王':name,
+      title:bosses===2?t('双王围城','Twin Bosses'):bosses?t('冰角尸王','Frosthorn'):name,
       hint};
   }
   const durability=(rank,hp,fortified)=>100+5*(rank-1)+hp+(fortified?20:0);
@@ -384,32 +390,43 @@
 
   function start(root,stage,win,rank=1,stats={},plan=null) {
     const style=document.createElement('style');
-    style.textContent=styleText;
+    style.textContent=styleText+(en?`
+      .fz-keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .fz-keys button,.fz-perks button{padding-inline:2px;white-space:normal;overflow-wrap:anywhere}
+      .fz-cover{font-size:.94em;padding-inline:8px;text-wrap:balance}
+      .fz-cover strong{font-size:1.2em;overflow-wrap:anywhere}
+      .fz-hint{text-wrap:pretty}
+      @media(max-height:520px) and (orientation:landscape){
+        .fz-keys{grid-template-columns:minmax(0,1fr)}
+        .fz-keys button,.fz-perks button{font-size:13px}
+        .fz-cover{font-size:12px;overflow:auto}
+      }
+    `:'');
     document.head.append(style);
     const box=document.createElement('div');
     box.className='fz';
     const pattern=plan?.pattern||waves[stage], hasBoss=pattern.includes('b');
-    const headline=plan ? '第 '+plan.wave+' 波 · '+plan.title : (hasBoss?'首领来袭 · 冰角尸王':'守住冰港防线');
-    const intro=plan?'按住拖动射击，至少击退 1 只。<br>过波存档，失守只重试本波。':'按住拖动连射，打空自动换弹。<br>至少击退 1 只，保留 80% 耐久获三星。';
-    const hint='切换霰弹枪打击成群目标，冰爆弹能减速全场。';
+    const headline=plan ? t('第 '+plan.wave+' 波','Wave '+plan.wave)+' · '+plan.title : (hasBoss?t('首领来袭 · 冰角尸王','Boss · Frosthorn'):t('守住冰港防线','Defend the Harbor'));
+    const intro=plan?t('按住拖动射击，至少击退 1 只。<br>过波存档，失守只重试本波。','Hold and drag to fire. Stop at least one.<br>Every cleared wave is saved.'):t('按住拖动连射，打空自动换弹。<br>至少击退 1 只，保留 80% 耐久获三星。','Hold and drag to fire. Auto-reload.<br>Stop at least one. Keep 80% HP for 3 stars.');
+    const hint=t('切换霰弹枪打击成群目标，冰爆弹能减速全场。','Use the shotgun on groups. Ice Blast slows all enemies.');
     box.innerHTML=`
       <div class="fz-status"><span class="fz-hp"></span><span class="fz-health"><i></i></span>
-        <span class="fz-count"></span><button data-za="pause">暂停</button></div>
+        <span class="fz-count"></span><button data-za="pause">${t('暂停','Pause')}</button></div>
       <div class="fz-wrap">
-        <canvas tabindex="0" aria-label="按住并拖动瞄准，或用方向键移动准星和空格键开枪"></canvas>
+        <canvas tabindex="0" aria-label="${t('按住并拖动瞄准，或用方向键移动准星和空格键开枪','Hold and drag to fire, or use arrow keys to aim and Space to shoot')}"></canvas>
         <div class="fz-cover">
           <strong>${headline}</strong>
           <div>${intro}</div>
-          <button class="gold" data-za="start">开始守卫</button>
+          <button class="gold" data-za="start">${t('开始守卫','Start')}</button>
         </div>
       </div>
-      ${plan?`<div class="fz-perks" role="group" aria-label="本波装配">
+      ${plan?`<div class="fz-perks" role="group" aria-label="${t('本波装配','Wave perks')}">
         ${perks.map(([name,desc],i)=>`<button data-za="perk${i}">${name}<span>${desc}</span></button>`).join('')}
         </div>`:''}
       <div class="fz-keys">
-        <button data-za="swap" title="Q 切换步枪和霰弹枪"></button>
-        <button data-za="reload" title="R 重新装填"></button>
-        <button data-za="ice" title="G 发射冰爆弹"></button>
+        <button data-za="swap" title="${t('Q 切换步枪和霰弹枪','Q · Swap rifle and shotgun')}"></button>
+        <button data-za="reload" title="${t('R 重新装填','R · Reload')}"></button>
+        <button data-za="ice" title="${t('G 发射冰爆弹','G · Ice Blast')}"></button>
       </div>
       <div class="fz-gear" hidden></div>
       <div class="fz-hint">${hint}</div>`;
@@ -421,9 +438,10 @@
     c.scale(scale,scale);
     const back=terrain(plan?plan.wave%16:stage,scale);
     let perk=0, s=begin(stage,rank,plan,perk,stats), frame=0, prev=0, stopped=false, pointer=null;
-    const waveHint=hasBoss?'尸王突破扣 '+breachDamage('b',s.armor)+' 耐久，集火拦截。':plan?.hint;
-    const gear=[stats.weapon,s.attack&&'攻击 +'+s.attack,s.armor&&'护甲 +'+s.armor,
-      stats.hp&&'耐久 +'+stats.hp,s.iceLevel&&'冰爆 +'+s.iceLevel,stats.reload&&'换弹 −'+stats.reload+'%'].filter(Boolean);
+    const loss=breachDamage('b',s.armor);
+    const waveHint=hasBoss?t('尸王突破扣 '+loss+' 耐久，集火拦截。','Stop the boss or lose '+loss+' HP.'):plan?.hint;
+    const gear=[stats.weapon,s.attack&&t('攻击 +','ATK +')+s.attack,s.armor&&t('护甲 +','Armor +')+s.armor,
+      stats.hp&&t('耐久 +','HP +')+stats.hp,s.iceLevel&&t('冰爆 +','Blast +')+s.iceLevel,stats.reload&&t('换弹 −','Reload −')+stats.reload+'%'].filter(Boolean);
     if(gear.length) {
       for(const item of gear) {
         const label=document.createElement('span');
@@ -449,14 +467,14 @@
       const key=[s.hp,s.killed,s.phase,s.weapon,s.ammo[s.weapon],!!s.reload,Math.ceil(s.grenade),perk].join('/');
       if(lastHud===key) return;
       lastHud=key;
-      label(get('.fz-hp'),'耐久 '+s.hp);
+      label(get('.fz-hp'),t('耐久 ','HP ')+s.hp);
       const hp=get('.fz-health i');
       hp.style.width=(100*s.hp/s.max)+'%';
       hp.style.background=s.hp/s.max<.45?'#fa5b46':'';
-      label(get('.fz-count'),'击退 '+s.killed+'/'+total);
-      label(controls.swap,guns[s.weapon].name+'<span>切换武器</span>');
-      label(controls.reload,(s.reload?'装填中':'换弹')+'<span>'+s.ammo[s.weapon]+' / '+s.capacity[s.weapon]+'</span>');
-      label(controls.ice,'冰爆弹<span>'+(s.grenade?Math.ceil(s.grenade)+' 秒':'全屏减速')+'</span>');
+      label(get('.fz-count'),t('击退 ','Stopped ')+s.killed+'/'+total);
+      label(controls.swap,guns[s.weapon].name+'<span>'+t('切换武器','Swap')+'</span>');
+      label(controls.reload,(s.reload?t('装填中','Loading'):t('换弹','Reload'))+'<span>'+s.ammo[s.weapon]+' / '+s.capacity[s.weapon]+'</span>');
+      label(controls.ice,t('冰爆弹','Ice Blast')+'<span>'+(s.grenade?Math.ceil(s.grenade)+t(' 秒','s'):t('全屏减速','Slow all'))+'</span>');
       controls.ice.disabled=!!s.grenade||s.phase!=='play';
       controls.swap.disabled=s.phase!=='play';
       controls.reload.disabled=!!s.reload||s.ammo[s.weapon]===s.capacity[s.weapon]||s.phase!=='play';
@@ -466,7 +484,7 @@
         get('.fz-keys').hidden=preparing;
         get('.fz-perks').hidden=!preparing;
         perks.forEach((_,i)=>controls['perk'+i].setAttribute('aria-pressed',String(i===perk)));
-        get('.fz-hint').textContent=(preparing?'本波选一项强化':perks[perk][0])+' · '+waveHint;
+        get('.fz-hint').textContent=(preparing?t('本波选一项强化','Pick one perk'):perks[perk][0])+' · '+waveHint;
       }
     }
     function emit(type,x,y) {
@@ -496,7 +514,7 @@
       cancelAnimationFrame(frame);
       s.phase='paused';
       release();
-      overlay('战斗暂停','当前击退 '+s.killed+' 只，防线耐久 '+s.hp+'。','继续战斗');
+      overlay(t('战斗暂停','Paused'),t('当前击退 '+s.killed+' 只，防线耐久 '+s.hp+'。','Stopped '+s.killed+' · '+s.hp+' HP left'),t('继续战斗','Resume'));
     }
     function loop(now) {
       if(stopped||s.phase!=='play') return;
@@ -513,9 +531,9 @@
         win(stars(s));
       } else if(s.phase==='lost') {
         release();
-        if(s.hp) overlay('未击退敌人','至少击退 1 只才能守住防线。按住拖动连射。','再战一次');
-        else overlay('防线失守',plan?'已守住 '+(plan.wave-1)+' 波。更换强化，重试本波。':
-          '击退 '+s.killed+' 只。优先消灭红衣疾行尸，换弹时可用冰爆弹。','再战一次');
+        if(s.hp) overlay(t('未击退敌人','No kills'),t('至少击退 1 只才能守住防线。按住拖动连射。','Stop at least one enemy to win. Hold and drag to fire.'),t('再战一次','Retry'));
+        else overlay(t('防线失守','Overrun'),plan?t('已守住 '+(plan.wave-1)+' 波。更换强化，重试本波。','Waves cleared · '+(plan.wave-1)+'. Try another perk.'):
+          t('击退 '+s.killed+' 只。优先消灭红衣疾行尸，换弹时可用冰爆弹。','Stopped '+s.killed+'. Hit runners first and use Ice Blast while reloading.'),t('再战一次','Retry'));
       } else frame=requestAnimationFrame(loop);
     }
     function action(key) {
@@ -611,5 +629,5 @@
     const plan=endlessPlan(completedWaves);
     return start(root,plan.level,()=>onWaveCleared(),rank,stats,plan);
   }
-  window.zombieTrial={name:'冰港尸潮',count:waves.length,start,endless};
+  window.zombieTrial={name:t('冰港尸潮','Icebound Horde'),count:waves.length,start,endless};
 })();

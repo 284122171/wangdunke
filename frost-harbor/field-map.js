@@ -1,5 +1,7 @@
 // Coordinates are in world units at the feet of each sprite. Order is stable across saves.
 function createFieldMap(){
+  const en=typeof harborEnglish!=='undefined'&&harborEnglish;
+  const t=(zh,eng)=>en?eng:zh;
   const width=2400,height=1800,margin=64;
   let seed=3059;
   function random(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -37,7 +39,7 @@ function createFieldMap(){
   for(const [x,y] of [[1110,1088],[1299,828],[734,1120],[1442,1199],[935,936],[1671,1010]])add('bush',x,y);
   for(const [x,y] of [[1161,1209],[1414,690],[662,1048],[395,495],[1009,343],[1541,359],[2111,826],[1845,1520],[371,1530],[2194,204],[843,1444],[210,705],[2205,1197]])add('chest',x,y);
   function spawn(kind,x,y){spawns.push({kind,x,y})}
-  spawn('walker',1375,910);
+  spawn('walker',1460,910);
   spawn('walker',1246,1148);
   spawn('runner',930,1058);
   spawn('brute',1545,933);
@@ -65,6 +67,9 @@ function createFieldMap(){
     const x=random()*width,y=random()*height;
     if(space(x,y,13))details.push({kind:'drift',x,y,scale:.5+random()*.85,variant:i%4});
   }
+  // Append to avoid renumbering saved respawn timers.
+  for(const [x,y,elite,spell] of [[441,1020,t('霜牙猎首','Frostjaw'),'line'],[1740,547,t('极夜哨卫','Dusk'),'ring'],[1510,1490,t('裂冰巨灵','Iceborn'),'cross']])
+    spawns.push({kind:'brute',x,y,elite,spell});
   return {width,height,margin,objects,spawns,details,paths,plazas,beacons,tower};
 }
 if(typeof module!=='undefined')module.exports=createFieldMap;

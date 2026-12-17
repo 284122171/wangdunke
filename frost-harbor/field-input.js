@@ -5,14 +5,15 @@
   const codes = {
     KeyW:'up', ArrowUp:'up', KeyS:'down', ArrowDown:'down',
     KeyA:'left', ArrowLeft:'left', KeyD:'right', ArrowRight:'right',
-    Space:'fire', ShiftLeft:'dash', ShiftRight:'dash', KeyE:'use'
+    Space:'fire', ShiftLeft:'dash', ShiftRight:'dash', KeyE:'use',
+    KeyQ:'skill1', KeyR:'skill2', KeyF:'drink'
   };
 
-  window.createFieldInput = ({canvas, stick, knob, fire, dash, use, active, target}) => {
-    const buttons = {fire, dash, use};
+  window.createFieldInput = ({canvas, stick, knob, fire, dash, use, skill1, skill2, drink, active, target}) => {
+    const buttons = {fire, dash, use, skill1, skill2, drink};
     const keys = new Set(), pointers = new Map();
     // A complete press/release between frames must still reach the simulation.
-    const edges = {fire:new Set(), dash:new Set(), use:new Set()};
+    const edges = Object.fromEntries(Object.keys(buttons).map(k=>[k,new Set()]));
     let steering = null, aiming = null, sx = 0, sy = 0;
     const playing = () => !document.hidden && active();
     function held(action) {

@@ -1,27 +1,29 @@
 // Six by six match game. Board coordinates are row-major, frost stays on the rock.
 (() => {
   'use strict';
+  const en = typeof harborEnglish !== 'undefined' && harborEnglish;
+  const t = (zh, eng) => en ? eng : zh;
   const size = 6, length = size * size;
   const icons = ['gem', 'food', 'wood', 'coal', 'compass', 'helm'];
-  const labels = ['冰晶', '口粮', '木材', '煤炭', '罗盘', '船舵'];
+  const labels = en ? ['Gem', 'Food', 'Wood', 'Coal', 'Compass', 'Helm'] : ['冰晶', '口粮', '木材', '煤炭', '罗盘', '船舵'];
   const pockets = [7, 10, 25, 28];
   const heart = [8, 9, 13, 14, 15, 16, 19, 20, 21, 22, 26, 27];
   const wall = [6, 7, 8, 9, 10, 11, 24, 25, 26, 27, 28, 29];
   const ring = [1, 2, 3, 4, 6, 12, 18, 24, 11, 17, 23, 29, 31, 32, 33, 34];
   // Name, moves, variety, collection targets, icy squares.
   const stages = [
-    ['浅蓝矿脉', 12, 4, {gem: 9}],
-    ['补给小径', 14, 4, {food: 12, wood: 9}],
-    ['旧煤仓', 15, 5, {coal: 12, gem: 9}],
-    ['薄冰窟', 16, 4, {wood: 15}, pockets],
-    ['迷航暗礁', 17, 5, {compass: 15, coal: 12}],
-    ['冰封裂谷', 18, 5, {food: 15}, wall],
-    ['沉船走廊', 20, 6, {helm: 12, wood: 12}],
-    ['蓝焰地心', 19, 5, {gem: 21, coal: 15}, heart],
-    ['遗失的航线', 22, 6, {compass: 15, helm: 12}, pockets],
-    ['永冻回廊', 23, 5, {coal: 21}, ring],
-    ['船长密藏', 25, 6, {helm: 15, gem: 15}, wall],
-    ['极光宝库', 28, 6, {gem: 18, compass: 15}, ring]
+    [t('浅蓝矿脉', 'Blue Vein'), 12, 4, {gem: 9}],
+    [t('补给小径', 'Supply Trail'), 14, 4, {food: 12, wood: 9}],
+    [t('旧煤仓', 'Coal Pit'), 15, 5, {coal: 12, gem: 9}],
+    [t('薄冰窟', 'Ice Cave'), 16, 4, {wood: 15}, pockets],
+    [t('迷航暗礁', 'Blind Reef'), 17, 5, {compass: 15, coal: 12}],
+    [t('冰封裂谷', 'Frozen Rift'), 18, 5, {food: 15}, wall],
+    [t('沉船走廊', 'Shipwreck'), 20, 6, {helm: 12, wood: 12}],
+    [t('蓝焰地心', 'Blue Flame'), 19, 5, {gem: 21, coal: 15}, heart],
+    [t('遗失的航线', 'Lost Route'), 22, 6, {compass: 15, helm: 12}, pockets],
+    [t('永冻回廊', 'Frost Hall'), 23, 5, {coal: 21}, ring],
+    [t('船长密藏', 'Hidden Hoard'), 25, 6, {helm: 15, gem: 15}, wall],
+    [t('极光宝库', 'Aurora Vault'), 28, 6, {gem: 18, compass: 15}, ring]
   ];
   const col = i => i % size;
   const row = i => Math.floor(i / size);
@@ -162,6 +164,23 @@
   .mineGame .mineActions button {flex:1;min-width:0;padding:.48em .2em;min-height:39px;gap:3px}
   .mineGame .mineActions .art {width:1.45em}
   .mineGame .mineActions .gold {flex:auto!important}
+  .mineGame[lang=en] .mineTop {font-size:clamp(12px,4.65cqw,15px);flex-wrap:wrap;row-gap:2px}
+  .mineGame[lang=en] .mineStars {font-size:.92em}
+  .mineGame[lang=en] .mineCount span {letter-spacing:0}
+  .mineGame[lang=en] .mineMsg {line-height:1.4;min-height:3.35em;display:grid;place-items:center}
+  #content .mineGame[lang=en] .mineActions button {padding-inline:.18em;font-size:clamp(12px,4.8cqw,15px);gap:3px}
+  @media(min-width:480px) and (max-height:520px) {
+    .mineGame[lang=en] {display:grid;grid-template-columns:47% 1fr;align-items:center;column-gap:8px}
+    .mineGame[lang=en] .mineBoard {grid-row:1/5;grid-column:1;width:min(100%,65dvh);gap:3px;padding:3px}
+    .mineGame[lang=en] .mineTop {font-size:12px}
+    .mineGame[lang=en] .mineGoals {font-size:11px;padding:3px;margin:0}
+    .mineGame[lang=en] .mineRow .art {width:1.55em}
+    .mineGame[lang=en] .mineMsg {font-size:12px;min-height:4.4em}
+    .mineGame[lang=en] .mineActions {gap:4px}
+    .mineGame[lang=en] .mineActions .art {display:none}
+    #content .mineGame[lang=en] .mineActions button {font-size:12px}
+    #content .mineGame[lang=en] [data-mine=mix] {flex:1.5}
+  }
   @keyframes mineCrush {38%{filter:brightness(2);scale:1.06}100%{opacity:0;scale:.23}}
   @keyframes mineSwap {to{translate:var(--dx) var(--dy)}}
   @keyframes mineSwapBack {from{translate:var(--dx) var(--dy)}}
@@ -175,8 +194,9 @@
     const play = name => window.harborAudio?.play(name);
     const game = document.createElement('section');
     game.className = 'mineGame';
+    game.lang = t('zh-CN', 'en');
     game.innerHTML = `<style>${css}</style><div class="mineTop"></div><div class="mineGoals"></div>
-      <div class="mineBoard" role="group" aria-label="矿洞棋盘"></div>
+      <div class="mineBoard" role="group" aria-label="${t('矿洞棋盘', 'Gem Mine board')}"></div>
       <div class="mineMsg" role="status"></div><div class="mineActions"></div>`;
     root.replaceChildren(game);
     const top = game.querySelector('.mineTop'), goals = game.querySelector('.mineGoals');
@@ -208,13 +228,14 @@
     }
     function status() {
       const rank = stars(s);
-      const condition = rank === 1 ? '完成目标' : '需余 ' + (rank === 3 ? s.gold : s.silver) + ' 步';
-      const boost = s.bonus ? `<span class="mineBoost">采矿 +${s.bonus} 步</span>` : '';
-      top.innerHTML = `<span>第 ${stage+1} 关 · ${s.title}</span>${boost}<span class="mineStars">${'★'.repeat(rank)} ${condition}</span>`;
-      goals.innerHTML = `<div class="mineCount"><b${s.moves <= 3 ? ' class="bad"' : ''}>${s.moves}</b><span>步数</span></div>` +
+      const left = rank === 3 ? s.gold : s.silver;
+      const condition = rank === 1 ? t('完成目标', 'Meet goals') : t('需余 ' + left + ' 步', 'Keep ' + left + ' moves');
+      const boost = s.bonus ? `<span class="mineBoost">${t('采矿 +' + s.bonus + ' 步', '+' + s.bonus + ' moves')}</span>` : '';
+      top.innerHTML = `<span>${t('第 ' + (stage+1) + ' 关', stage+1)} · ${s.title}</span>${boost}<span class="mineStars">${'★'.repeat(rank)} ${condition}</span>`;
+      goals.innerHTML = `<div class="mineCount"><b${s.moves <= 3 ? ' class="bad"' : ''}>${s.moves}</b><span>${t('步数', 'Moves')}</span></div>` +
         Object.entries(s.goals).map(([k, n]) => {
           const icon = k === 'ice' ? '<span class="mineSnow">❄</span>' : art(k);
-          const title = k === 'ice' ? '破冰' : labels[icons.indexOf(k)];
+          const title = k === 'ice' ? t('破冰', 'Break ice') : labels[icons.indexOf(k)];
           return `<span class="mineRow" aria-label="${title} ${n-s.left[k]}/${n}">${icon}${s.left[k] ? (n-s.left[k])+'/'+n : '<b class="ok">✓</b>'}</span>`;
         }).join('');
     }
@@ -223,7 +244,9 @@
         const id = s.board[i], frost = s.ice.has(i);
         cell.className = 'minePiece' + (frost ? ' frost' : '');
         cell.style.setProperty('--tint', tints[id]);
-        cell.setAttribute('aria-label', `第${row(i)+1}行第${col(i)+1}列 ${frost ? '冰封' : ''}${labels[id]}`);
+        cell.setAttribute('aria-label', en ?
+          `Row ${row(i)+1}, column ${col(i)+1}, ${frost ? 'frozen ' : ''}${labels[id]}` :
+          `第${row(i)+1}行第${col(i)+1}列 ${frost ? '冰封' : ''}${labels[id]}`);
         cell.setAttribute('aria-pressed', selected === i);
         cell.innerHTML = tiles[id];
         if (drop?.[i]) {
@@ -237,18 +260,19 @@
       s = create(stage, stats);
       selected = gesture = null;
       failed = false;
-      actions.innerHTML = `<button type="button" class="cyan" data-mine="hint">${art('compass')}提示</button>
-        <button type="button" class="navBtn" data-mine="mix">重排 ×2</button>
-        <button type="button" class="navBtn" data-mine="retry">重试</button>`;
+      actions.innerHTML = `<button type="button" class="cyan" data-mine="hint">${art('compass')}${t('提示', 'Hint')}</button>
+        <button type="button" class="navBtn" data-mine="mix">${t('重排', 'Shuffle')} ×2</button>
+        <button type="button" class="navBtn" data-mine="retry">${t('重试', 'Retry')}</button>`;
       busy(false);
       draw();
-      say(s.ice.size ? '消除带雪花的物资，打破冰层' : '滑动或点选相邻两格，连成三个收集物资');
+      say(s.ice.size ? t('消除带雪花的物资，打破冰层', 'Match tiles marked with a snowflake to break the ice.') :
+        t('滑动或点选相邻两格，连成三个收集物资', 'Swipe or tap two adjacent tiles to swap. Match 3 to collect supplies.'));
     }
     function resolve(combo) {
       const {hit, bonus} = matches(s.board);
       if (hit.size) {
-        const kind = bonus >= 5 ? '五连全收' : bonus === 4 ? '四连贯通' : '收集物资';
-        say(`${combo > 1 ? combo + ' 连击 · ' : ''}${kind}  +${hit.size}`, true);
+        const kind = bonus >= 5 ? t('五连全收', 'All of a kind') : bonus === 4 ? t('四连贯通', 'Line cleared') : t('收集物资', 'Collected');
+        say(`${combo > 1 ? combo + t(' 连击 · ', '× combo · ') : ''}${kind}  +${hit.size}`, true);
         const first = icons[s.board[hit.values().next().value]];
         const sound = ['wood','coal','food'].includes(first) ? first : 'food';
         play(combo > 1 || bonus >= 4 ? 'quest' : sound);
@@ -259,19 +283,19 @@
         });
       } else if (complete(s)) {
         board.setAttribute('aria-busy', 'false');
-        say('目标达成！', true);
+        say(t('目标达成！', 'Goals met!'), true);
         win(stars(s));
       } else if (!s.moves) {
         board.setAttribute('aria-busy', 'false');
         failed = true;
-        say('步数用尽，四连可消除整行或整列');
-        actions.innerHTML = '<button type="button" class="gold" data-mine="retry">再试一次</button>';
+        say(t('步数用尽，四连可消除整行或整列', 'Out of moves. Match 4 to clear a row or column.'));
+        actions.innerHTML = `<button type="button" class="gold" data-mine="retry">${t('再试一次', 'Try again')}</button>`;
         play('warning');
       } else {
         if (!hint(s)) {
           shuffle(s);
           draw();
-          say('没有可消除的组合，已免费重排');
+          say(t('没有可消除的组合，已免费重排', 'No matches left. The board was shuffled for free.'));
         }
         busy(false);
       }
@@ -293,7 +317,7 @@
         if (!matches(s.board).hit.size) {
           swap(s.board, i, j);
           for (const n of [i, j]) cells[n].classList.replace('exchange', 'returning');
-          say('无法消除，未扣步数');
+          say(t('无法消除，未扣步数', 'No match. No move used.'));
           after(130, () => busy(false));
           return;
         }
@@ -339,14 +363,14 @@
       selected = gesture = null;
       if (action === 'mix' && s.shuffles) {
         shuffle(s);
-        button.textContent = '重排 ×' + --s.shuffles;
+        button.textContent = t('重排', 'Shuffle') + ' ×' + --s.shuffles;
         button.disabled = !s.shuffles;
         draw();
-        say('已更换全部物资，步数不变');
+        say(t('已更换全部物资，步数不变', 'Board shuffled. No move used.'));
       } else if (action === 'hint') {
         draw();
         for (const i of hint(s)) cells[i].classList.add('suggest');
-        say('交换发亮的两格，四连可消整行或整列');
+        say(t('交换发亮的两格，四连可消整行或整列', 'Swap the glowing tiles. Match 4 to clear a row or column.'));
       }
     };
     restart();
@@ -357,6 +381,6 @@
     };
   }
 
-  if (typeof window !== 'undefined') window.mineTrial = {name:'矿洞寻宝', count:stages.length, start};
+  if (typeof window !== 'undefined') window.mineTrial = {name:t('矿洞寻宝', 'Gem Mine'), count:stages.length, start};
   if (typeof module !== 'undefined') module.exports = {create, matches, swap, hint, clear, shuffle, complete, stars};
 })();

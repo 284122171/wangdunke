@@ -1,12 +1,14 @@
 // 雪原守卫 · deterministic convoy encounters. No timers affect combat outcomes.
 (() => {
   'use strict';
+  const en=typeof harborEnglish!=='undefined'&&harborEnglish;
+  const t=(zh,eng)=>en?eng:zh;
   // A = normal, H = heavy, P = piercing, G = armored, V = exposed, R = regenerate.
   const encounters = [
-    ['雪岭灰狼',  38, 'AAHV',   5], ['冰川白熊',  50, 'VHAHA',  6], ['雪岩巨像',  60, 'AGHVH',  7],
-    ['尖牙猎狼',  61, 'PAHAV',  6], ['黑礁巨熊',  70, 'HAVHR',  8], ['风蚀石卫',  80, 'GGVHA',  9],
-    ['霜刃狼王',  80, 'PAPHVR',10], ['赤爪暴熊',  90, 'GHARVH',11], ['冰棘巨灵', 102, 'GHGVHA',12],
-    ['极夜魔狼', 100, 'PAHVPG',11], ['裂冰熊王', 112, 'HHVRGA',13], ['永冻领主', 125, 'GHVPGHA',14]
+    [t('雪岭灰狼','Ridge Wolf'),  38, 'AAHV',   5], [t('冰川白熊','Glacier Bear'),  50, 'VHAHA',  6], [t('雪岩巨像','Snow Golem'),  60, 'AGHVH',  7],
+    [t('尖牙猎狼','Fang Wolf'),  61, 'PAHAV',  6], [t('黑礁巨熊','Reef Bear'),  70, 'HAVHR',  8], [t('风蚀石卫','Stone Guard'),  80, 'GGVHA',  9],
+    [t('霜刃狼王','Frost Alpha'),  80, 'PAPHVR',10], [t('赤爪暴熊','Redclaw Bear'),  90, 'GHARVH',11], [t('冰棘巨灵','Ice Titan'), 102, 'GHGVHA',12],
+    [t('极夜魔狼','Night Wolf'), 100, 'PAHVPG',11], [t('裂冰熊王','Icebreaker'), 112, 'HHVRGA',13], [t('永冻领主','Frost Lord'), 125, 'GHVPGHA',14]
   ];
   function initial(stage, rank = 1, stats = {}) {
     const [name, life, moves, target] = encounters[stage];
@@ -19,12 +21,12 @@
     const chapter = Math.floor(s.stage/3), turn = s.turn+ahead;
     const key = s.moves[turn % s.moves.length];
     const [name, hit, note] = {
-      A: [['撕咬','拍击','挥拳'][s.stage%3], 6+chapter, '可用盾反击'],
-      H: ['重击', 17+chapter*2, '架盾抵挡伤害'],
-      P: ['突刺', 5+chapter, '无视护盾'],
-      G: ['铁壁', 9+chapter, '弩箭伤害减 8'],
-      V: ['蓄力', 0, '弩箭伤害翻倍'],
-      R: ['回春', 0, '恢复 12 生命']
+      A: [[t('撕咬','Bite'),t('拍击','Swipe'),t('挥拳','Punch')][s.stage%3], 6+chapter, t('可用盾反击','Shield to counter')],
+      H: [t('重击','Heavy blow'), 17+chapter*2, t('架盾抵挡伤害','Raise your shield')],
+      P: [t('突刺','Pierce'), 5+chapter, t('无视护盾','Ignores shields')],
+      G: [t('铁壁','Guard'), 9+chapter, t('弩箭伤害减 8','Bolt damage −8')],
+      V: [t('蓄力','Windup'), 0, t('弩箭伤害翻倍','Bolt damage ×2')],
+      R: [t('回春','Regen'), 0, t('恢复 12 生命','Restores 12 HP')]
     }[key];
     return {key, name, hit:hit?Math.max(1,hit-s.armor):0, note};
   }
@@ -34,10 +36,10 @@
     const fire = 22+2*s.rank+s.attack, counter = 4+s.repair, heal = 24+4*s.repair;
     const canBlock = m.hit && m.key !== 'P';
     return [
-      {key:'bolt',name:'连弩',power:arrow,desc:'伤害 '+arrow+' · 聚能'},
-      {key:'shield',name:'架盾',power:canBlock?counter:0,desc:canBlock?'格挡 20 · 反击 '+counter:'无法反击 · 聚能'},
-      {key:'fire',name:'燃火炮',power:fire,desc:'伤害 '+fire+' · 耗能 3',disabled:s.charge<3},
-      {key:'fix',name:'修理包',power:0,heal,desc:s.kit?'恢复 '+heal+' · 限一次':'本场已使用',disabled:!s.kit || s.hp===s.max}
+      {key:'bolt',name:t('连弩','Crossbow'),power:arrow,desc:t('伤害 '+arrow+' · 聚能',arrow+' dmg · +1 heat')},
+      {key:'shield',name:t('架盾','Shield'),power:canBlock?counter:0,desc:canBlock?t('格挡 20 · 反击 '+counter,'Block 20 · Hit '+counter):t('无法反击 · 聚能','No counter · +1')},
+      {key:'fire',name:t('燃火炮','Cannon'),power:fire,desc:t('伤害 '+fire+' · 耗能 3',fire+' dmg · −3 heat'),disabled:s.charge<3},
+      {key:'fix',name:t('修理包','Repair kit'),power:0,heal,desc:s.kit?t('恢复 '+heal+' · 限一次','+'+heal+' HP · Once'):t('本场已使用','Used'),disabled:!s.kit || s.hp===s.max}
     ];
   }
 
@@ -217,7 +219,14 @@
 
   function start(root,stage,win,rank=1,stats={}) {
     const style=document.createElement('style');
-    style.textContent=styles;
+    style.textContent=styles+(en?`
+      .fg-skill{min-width:0;white-space:normal;padding-inline:5px;gap:4px}
+      .fg-skill span,.fg-skill em{min-width:0;overflow-wrap:anywhere}
+      .fg-skill svg{width:1.7em;height:1.7em}
+      .fg-next,.fg-guide{text-wrap:pretty}
+      .fg-hp,.fg-round,.fg-charge{white-space:nowrap}
+      @media(max-width:362px){.fg-skill em{font-size:10px}.fg-skill svg{width:1.5em;height:1.5em}}
+    `:'');
     document.head.append(style);
     let s=initial(stage,rank,stats), finished=false;
     const battle=document.createElement('div');
@@ -226,14 +235,14 @@
       <div class="fg-scene">
         ${portrait(s)}
         <div class="fg-foe">
-          <div class="fg-pair"><b>第 ${stage+1} 关 · ${s.name}</b><span class="fg-hp"></span></div>
+          <div class="fg-pair"><b>${t('第 '+(stage+1)+' 关','Stage '+(stage+1))} · ${s.name}</b><span class="fg-hp"></span></div>
           <div class="fg-bar"><i></i></div>
         </div>
         <span class="fg-tip" aria-hidden="true"></span>
       </div>
       <div class="fg-plan" aria-live="polite"></div>
       <div class="fg-caravan">
-        <div class="fg-pair"><b>车队耐久 · Lv.${s.rank}</b><span class="fg-hp"></span><span class="fg-charge">热能 <i></i><i></i><i></i></span></div>
+        <div class="fg-pair"><b>${t('车队耐久 · Lv.','Convoy Lv.')}${s.rank}</b><span class="fg-hp"></span><span class="fg-charge">${t('热能','Heat')} <i></i><i></i><i></i></span></div>
         <div class="fg-bar"><i></i></div>
         <div class="fg-gear" hidden></div>
         <span class="fg-tip" aria-hidden="true"></span>
@@ -242,16 +251,16 @@
         <button class="fg-skill" data-move="${i}">${icon(a.key)}<span>${a.name}<em></em></span></button>
         `).join('')}</div>
       <div class="fg-lost" hidden>
-        <strong>车队受损，护送失败</strong>
-        <span class="fg-next">重击前先架盾，遇到突刺就抢攻。修理包每场可用一次。</span>
-        <button class="gold" data-move="retry">重新挑战</button>
+        <strong>${t('车队受损，护送失败','Convoy lost')}</strong>
+        <span class="fg-next">${t('重击前先架盾，遇到突刺就抢攻。修理包每场可用一次。','Block heavy blows and attack when the enemy pierces. You have one repair kit per fight.')}</span>
+        <button class="gold" data-move="retry">${t('重新挑战','Retry')}</button>
       </div>
-      <div class="fg-guide">先手护送车队，除炮击外每招积攒 1 热能。<br>
-        <b>三星目标</b>　${s.target} 回合内击退敌人，剩余耐久 ≥ ${Math.ceil(s.max*.7)}</div>`;
+      <div class="fg-guide">${t('先手护送车队，除炮击外每招积攒 1 热能。','You act first. All moves except the cannon add 1 heat.')}<br>
+        <b>${t('三星目标','3 stars')}</b>${t('　'+s.target+' 回合内击退敌人，剩余耐久 ≥ '+Math.ceil(s.max*.7),' · Win in '+s.target+' turns or fewer with at least '+Math.ceil(s.max*.7)+' HP.')}</div>`;
     root.replaceChildren(battle);
     const get = selector=>battle.querySelector(selector);
-    const gear=[stats.weapon,s.attack&&'攻击 +'+s.attack,s.armor&&'护甲 +'+s.armor,
-      stats.hp&&'耐久 +'+stats.hp,s.repair&&'抢修'+s.repair+'级'].filter(Boolean);
+    const gear=[stats.weapon,s.attack&&t('攻击 +','ATK +')+s.attack,s.armor&&t('护甲 +','Armor +')+s.armor,
+      stats.hp&&t('耐久 +','HP +')+stats.hp,s.repair&&t('抢修'+s.repair+'级','Repair Lv. '+s.repair)].filter(Boolean);
     if(gear.length) {
       get('.fg-gear').textContent=gear.join(' · ');
       get('.fg-gear').hidden=false;
@@ -265,12 +274,12 @@
       vitals('.fg-foe',s.enemy,s.life);
       vitals('.fg-caravan',s.hp,s.max);
       battle.querySelectorAll('.fg-charge i').forEach((el,i)=>el.classList.toggle('fg-full',s.charge>i));
-      get('.fg-charge').setAttribute('aria-label','热能 '+s.charge+' / 3');
+      get('.fg-charge').setAttribute('aria-label',t('热能 ','Heat ')+s.charge+' / 3');
       const turn=move(s), after=move(s,1);
       const summary=m=>m.name+(m.hit?' −'+m.hit:'');
       get('.fg-plan').innerHTML=`<div class="fg-pair">
-        <strong>敌方 · ${summary(turn)}</strong><span class="fg-round">回合 ${s.turn+1}</span>
-        </div><div class="fg-next">${turn.note}　｜　下回合 · ${summary(after)}</div>`;
+        <strong>${t('敌方','Enemy')} · ${summary(turn)}</strong><span class="fg-round">${t('回合','Turn')} ${s.turn+1}</span>
+        </div><div class="fg-next">${turn.note}${t('　｜　下回合',' · Next')} · ${summary(after)}</div>`;
       choices(s).forEach((a,i)=>{
         buttons[i].disabled=!!a.disabled;
         buttons[i].querySelector('em').textContent=a.desc;
@@ -321,7 +330,7 @@
         ],260);
       }
       const delta=s.hp-old.hp;
-      if(delta || index===1) impact('.fg-caravan',delta>0?'+'+delta:delta<0?'−'+(-delta):'格挡');
+      if(delta || index===1) impact('.fg-caravan',delta>0?'+'+delta:delta<0?'−'+(-delta):t('格挡','Blocked'));
       if(index===2) animate(get('.fg-scene'),[{filter:'brightness(2.4) sepia(.5)'},{filter:'none'}],330);
       window.harborAudio?.play(!s.hp?'warning':index===2?'coal':index===3?'food':'tap');
     }
@@ -335,5 +344,5 @@
     };
   }
 
-  window.guardTrial={name:'雪原守卫',count:encounters.length,start};
+  window.guardTrial={name:t('雪原守卫','Convoy Guard'),count:encounters.length,start};
 })();

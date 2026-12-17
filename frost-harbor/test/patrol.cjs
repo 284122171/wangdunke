@@ -6,7 +6,7 @@ const {resolve,join}=require('node:path');
 const html=readFileSync(resolve(process.argv[2]));
 const url='https://snow.invalid/';
 async function test(browser){
-  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
+  const ctx=await browser.newContext({locale:'zh-CN',viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
   const p=await ctx.newPage(),errors=[];
   p.setDefaultTimeout(6500);
   p.on('pageerror',e=>{errors.push(e.message);console.error(e)});
@@ -27,7 +27,7 @@ async function test(browser){
   const client=await ctx.newCDPSession(p);
   const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints});
   await p.goto(url);
-  await p.getByText('靠近雪松，自动伐木').waitFor();
+  await p.getByText('找镇守沈舟').waitFor();
   await p.waitForTimeout(450);
   assert.equal(await p.isVisible('#panel'),false);
   await screenshot('phone');

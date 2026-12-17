@@ -2,6 +2,8 @@
 // most 49 × 8 states. The hint and the score use the very same sailing rule.
 (() => {
   'use strict';
+  const en = typeof harborEnglish !== 'undefined' && harborEnglish;
+  const t = (zh, eng) => en ? eng : zh;
   const charts = [
     ['..#..','.....','...#L','.#.#.','.S...'],
     ['..#..','...#.','.#S..','.....','L.#..'],
@@ -17,8 +19,8 @@
     ['.L.##o.','.......','o##S...','.......','...#..#','#..###.','#o.....']
   ];
   const directions = [
-    ['左',-1, 0,'ArrowLeft','a'], ['上',0,-1,'ArrowUp','w'],
-    ['下', 0, 1,'ArrowDown','s'], ['右',1, 0,'ArrowRight','d']
+    [t('左','left'),-1, 0,'ArrowLeft','a'], [t('上','up'),0,-1,'ArrowUp','w'],
+    [t('下','down'), 0, 1,'ArrowDown','s'], [t('右','right'),1, 0,'ArrowRight','d']
   ];
 
   function chart(index) {
@@ -185,6 +187,8 @@
     #content .ice-game > * {margin:0}
     #content .ice-stat {display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.86em;font-weight:700}
     #content .ice-stat b {color:#ffe396}
+    #content .ice-game[lang=en] .ice-stat {flex-wrap:wrap;gap:3px 6px}
+    #content .ice-game[lang=en] .ice-course {min-height:2.72em;display:grid;align-items:center}
     #content .ice-sea {display:block;touch-action:none;width:min(100%,max(212px,49dvh));height:auto;cursor:pointer;border-radius:16px;
       border:3px solid transparent;background:var(--rim);box-shadow:0 3px 6px #00152c;outline:1px solid #835220}
     #content .ice-course {font-size:.85em;text-align:center;color:#cfe9fc}
@@ -209,11 +213,11 @@
   `;
 
   function start(root, stage, win) {
-    return play(root,chart(stage),'第 '+(stage+1)+' 关',win);
+    return play(root,chart(stage),t('第 '+(stage+1)+' 关','Level '+(stage+1)),win);
   }
 
   function daily(root, day, win, rank) {
-    return play(root,dailyChart(day),'第 '+day+' 天',win);
+    return play(root,dailyChart(day),t('第 '+day+' 天','Day '+day),win);
   }
 
   function play(root, board, title, win) {
@@ -224,13 +228,13 @@
     const history = [origin];
     let pointer, timer, finished = false;
     const controls = directions.map(([label,dx,dy],i) => `
-      <button class="cyan" data-sail="${i}" aria-label="向${label}航行">
+      <button class="cyan" data-sail="${i}" aria-label="${t('向'+label+'航行','Sail '+label)}">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12 17 12V4L30 16 17 28V20H3Z"
           fill="currentColor" transform="rotate(${Math.atan2(dy,dx)*180/Math.PI} 16 16)"/></svg>
       </button>`).join('');
-    root.innerHTML = `<style>${css}</style><div class="ice-game">
-      <div class="ice-stat"><b>${title}</b><span class="ice-steps"></span><span>三星 ≤ ${best} 步</span></div>
-      <svg class="ice-sea" viewBox="0 0 ${size} ${size}" role="img" aria-label="航道">
+    root.innerHTML = `<style>${css}</style><div class="ice-game" lang="${t('zh-CN','en')}">
+      <div class="ice-stat"><b>${title}</b><span class="ice-steps"></span><span>${t('三星 ≤ '+best+' 步','★★★ ≤ '+best+' moves')}</span></div>
+      <svg class="ice-sea" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t('航道','Sea chart')}">
         ${art}
         <rect width="100%" height="100%" fill="url(#itOcean)"/>
         <rect width="100%" height="100%" fill="url(#itRipple)"/>
@@ -239,9 +243,9 @@
       </svg>
       <div class="ice-course" aria-live="polite"></div>
       <section>${controls}</section>
-      <aside><button class="navBtn" data-sail="reset">重开</button>
-        <button class="navBtn" data-sail="undo">撤回</button>
-        <button class="navBtn" data-sail="hint">提示</button></aside>
+      <aside><button class="navBtn" data-sail="reset">${t('重开','Reset')}</button>
+        <button class="navBtn" data-sail="undo">${t('撤回','Undo')}</button>
+        <button class="navBtn" data-sail="hint">${t('提示','Hint')}</button></aside>
     </div>`;
     const find = sel => root.querySelector(sel);
     const sea = find('.ice-sea'), hint = find('.ice-course'), boat = find('.ice-boat');
@@ -265,13 +269,18 @@
         `<g class="${missing?'ice-dark':''}">${symbol('Light',light)}</g>`+
         needed.map(p=>symbol('Signal',p)).join('')+route;
 
-      find('.ice-steps').textContent = '已走 '+(history.length-1)+' 步';
+      const moves = history.length-1;
+      find('.ice-steps').textContent = t('已走 '+moves+' 步',moves+(moves===1?' move':' moves'));
       find('[data-sail="undo"]').disabled = history.length===1 || finished;
       hint.textContent = message || (missing ?
-        '先经过浮标点灯，还差 '+needed.length+' 座。再驶向灯塔。' :
-        '滑动或点箭头，遇冰或边界停。驶向灯塔！');
+        t('先经过浮标点灯，还差 '+needed.length+' 座。再驶向灯塔。',
+          'Pass '+needed.length+(needed.length===1?' more buoy':' more buoys')+' to light the lighthouse. Then sail to it.') :
+        t('滑动或点箭头，遇冰或边界停。驶向灯塔！',
+          'Swipe or tap arrows to reach the lighthouse. Ice and edges stop you.'));
       hint.classList.toggle('ice-answer', Boolean(message));
-      sea.setAttribute('aria-label',`船在第 ${y/unit+1} 行第 ${x/unit+1} 列，灯塔在第 ${ly/unit+1} 行第 ${lx/unit+1} 列，还差 ${needed.length} 座浮标`);
+      sea.setAttribute('aria-label',en ?
+        `Ship at row ${y/unit+1}, column ${x/unit+1}. Lighthouse at row ${ly/unit+1}, column ${lx/unit+1}. Buoys left ${needed.length}.` :
+        `船在第 ${y/unit+1} 行第 ${x/unit+1} 列，灯塔在第 ${ly/unit+1} 行第 ${lx/unit+1} 列，还差 ${needed.length} 座浮标`);
     }
 
     function command(input) {
@@ -283,16 +292,18 @@
         history.length=1;
       } else if (input === 'hint') {
         const path = solve(board,current());
-        if (!path) return render('前路不通，请撤回上一步。');
+        if (!path) return render(t('前路不通，请撤回上一步。','No way through. Undo your last move.'));
         buttons[path[0]].classList.replace('cyan','gold');
-        return render('向'+directions[path[0]][0]+'航行，最快还需 '+path.length+' 步。');
+        const way = directions[path[0]][0];
+        return render(t('向'+way+'航行，最快还需 '+path.length+' 步。',
+          'Sail '+way+'. Shortest route is '+path.length+(path.length===1?' move.':' moves.')));
       } else {
         const next = sail(board,current(),Number(input));
-        if (!next) return render('这个方向被挡住了，请换个方向。');
+        if (!next) return render(t('这个方向被挡住了，请换个方向。','Blocked. Try another direction.'));
         history.push(next);
         if (next.pos===light && !next.missing) {
           finished=true;
-          render('已抵达灯塔！');
+          render(t('已抵达灯塔！','You reached the lighthouse!'));
           const extra = history.length-1-best;
           timer = setTimeout(()=>win(extra===0?3:extra<=2?2:1),300);
           return;
@@ -342,6 +353,6 @@
       root.replaceChildren();
     };
   }
-  if (typeof window !== 'undefined') window.iceTrial = {name:'冰海领航', count:charts.length, start, daily};
+  if (typeof window !== 'undefined') window.iceTrial = {name:t('冰海领航','Ice Pilot'), count:charts.length, start, daily};
   if (typeof module !== 'undefined') module.exports = {chart, dailyChart, sail, solve, count:charts.length};
 })();

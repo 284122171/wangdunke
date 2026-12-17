@@ -105,6 +105,156 @@ test('skills require higher-tier books and escalating gem payments, stopping at 
   assert.deepEqual(H.restore(JSON.stringify(s)), s);
 });
 
+test('engraving spends shards and coins atomically, stops at tier three and preserves the item', () => {
+  const s = H.create(), b = s.bag;
+  assert.equal(b.shards, 0);
+  b.shards = 21;
+  reject(s, 'engrave', 'rifle', 1);
+  act(s, 'craft', 'rifle');
+  act(s, 'wear', 'rifle');
+  for (const n of [undefined, -1, 0, 4, 1.5, '1', NaN]) reject(s, 'engrave', 'rifle', n);
+  act(s, 'engrave', 'rifle', 1);
+  assert.deepEqual([b.shards, s.coins, G.stats(s).attack], [18, 0, 2]);
+  reject(s, 'engrave', 'rifle', 1);
+  s.coins = 35;
+  act(s, 'engrave', 'rifle', 1);
+  assert.deepEqual([b.shards, s.coins, G.stats(s).attack], [12, 25, 3]);
+  b.shards--;
+  reject(s, 'engrave', 'rifle', 1);
+  b.shards++;
+  act(s, 'engrave', 'rifle', 1);
+  assert.deepEqual([b.shards, s.coins, G.stats(s).attack], [0, 0, 4]);
+  assert.equal(G.plan(s, 'engrave', 'rifle', 1), null);
+  assert.deepEqual(b.gear.rifle, {copies:1, level:1, stars:1});
+  assert.deepEqual(H.restore(JSON.stringify(s)), s);
+});
+
+test('switching and removal preserve paid tiers, only worn sockets affect combat and production', () => {
+  const s = H.create(), b = s.bag;
+  b.shards = 15;
+  s.coins = 10;
+  for (const id of ['rifle', 'jacket']) G.grant(s, id);
+  act(s, 'engrave', 'rifle', 2);
+  assert.equal(G.stats(s).hp, 0);
+  act(s, 'wear', 'rifle');
+  assert.deepEqual([G.stats(s).hp, G.stats(s).armor], [5, 0]);
+  act(s, 'engrave', 'rifle', 2);
+  assert.deepEqual([G.stats(s).hp, G.stats(s).armor], [10, 1]);
+  act(s, 'engrave', 'rifle', 3);
+  assert.deepEqual([G.stats(s).hp, G.stats(s).armor, G.stats(s).reload], [0, 0, 4]);
+  assert.equal(H.batch(s, 'mill'), 37);
+  act(s, 'engrave', 'jacket', 3);
+  act(s, 'wear', 'jacket');
+  assert.deepEqual([G.stats(s).reload, G.stats(s).production, H.batch(s, 'mill')], [7, 9, 39]);
+  reject(s, 'engrave', 'rifle', 1);
+  act(s, 'engrave', 'rifle', 2);
+  assert.deepEqual([G.stats(s).armor, G.stats(s).reload], [1, 4]);
+  act(s, 'engrave', 'rifle', 0);
+  assert.equal(G.stats(s).armor, 0);
+  assert.deepEqual(b.runes.rifle, {active:0, levels:[0, 2, 1]});
+  const saved = H.restore(JSON.stringify(s));
+  act(saved, 'engrave', 'rifle', 2);
+  assert.deepEqual([saved.bag.shards, saved.coins, G.stats(saved).armor], [0, 0, 1]);
+  act(saved, 'wear', 'rifle');
+  assert.equal(G.stats(saved).armor, 0);
+});
+
+test('old inventories gain empty sockets and restore rejects impossible rune states', () => {
+  const s = H.create();
+  act(s, 'craft', 'rifle');
+  act(s, 'wear', 'rifle');
+  const legacy = structuredClone(s);
+  delete legacy.bag.runes;
+  delete legacy.bag.shards;
+  assert.deepEqual(H.restore(JSON.stringify(legacy)), s);
+  for (const mutate of [
+    b => delete b.shards,
+    b => delete b.runes,
+    b => b.shards = -1,
+    b => b.shards = 2.5,
+    b => b.runes.rifle.active = 1,
+    b => b.runes.rifle.active = 4,
+    b => b.runes.rifle.levels[0] = 4,
+    b => b.runes.rifle.levels.pop(),
+    b => b.runes.cannon.levels[1] = 1,
+    b => b.runes.rifle = null
+  ]) {
+    const bad = structuredClone(s);
+    mutate(bad.bag);
+    assert.equal(G.valid(bad), false, String(mutate));
+    assert.equal(H.restore(JSON.stringify(bad)), null, String(mutate));
+  }
+});
+
+test('regional gear comes only from its map and upgrades without spending dungeon pity', () => {
+  const items = [
+    ['thorn', '苍翠林海', 'weapon', 'rifle'], ['copper', '赤铜矿渊', 'armor', 'plate'],
+    ['bone', '白骨遗城', 'charm', 'scope'], ['ember', '熔火裂谷', 'weapon', 'cannon'],
+    ['tide', '沉船海湾', 'armor', 'jacket'], ['star', '星辉神殿', 'charm', 'pendant']
+  ];
+  assert.deepEqual(G.mapItems, items.map(([id]) => id));
+  const s = H.create(), b = s.bag;
+  const pity = {aurora:3, aegis:2, polaris:1};
+  Object.assign(b.pity, pity);
+  for (const key of Object.keys(b.mats)) b.mats[key] = 200;
+  s.coins = 1000;
+  b.shards = 18;
+  for (const [i, [id, source, slot, common]] of items.entries()) {
+    const item = G.items[id];
+    assert.deepEqual([item.map, item.source, item.slot], [i+1, source, slot]);
+    assert.ok(!G.rankGifts.includes(id) && !Object.values(G.lootTable).includes(id));
+    reject(s, 'craft', id);
+    reject(s, 'wear', id);
+    G.grant(s, id);
+    act(s, 'wear', id);
+    reject(s, 'promote', id);
+    act(s, 'engrave', id, 1);
+    for (let level=2; level<=10; level++) act(s, 'temper', id);
+    for (let stars=2; stars<=5; stars++) {
+      for (let copy=1; copy<stars; copy++) G.grant(s, id);
+      act(s, 'promote', id);
+    }
+    assert.deepEqual(b.gear[id], {copies:1, level:10, stars:5});
+    assert.equal(b.equipped[slot], id);
+    const base = G.itemStats(id, 10, 5);
+    for (const [stat, value] of Object.entries(G.itemStats(common, 10, 5))) {
+      assert.ok(base[stat] >= value, id+' '+stat);
+    }
+    const attack = G.stats(s).attack;
+    act(s, 'wear', id);
+    assert.equal(attack-G.stats(s).attack, (base.attack||0)+1);
+    reject(s, 'craft', id);
+    assert.deepEqual(b.pity, pity);
+  }
+  assert.deepEqual(H.restore(JSON.stringify(s)), s);
+});
+
+test('pre-map saves with and without runes migrate without resetting equipment or learned tiers', () => {
+  const s = H.create();
+  act(s, 'craft', 'rifle');
+  act(s, 'wear', 'rifle');
+  G.dungeonDrop(s, 'guard', false);
+  for (const engraved of [false, true]) {
+    if (engraved) {
+      s.bag.shards = 7;
+      act(s, 'engrave', 'rifle', 2);
+    }
+    const old = structuredClone(s);
+    for (const id of G.mapItems) {
+      delete old.bag.gear[id];
+      delete old.bag.runes[id];
+    }
+    if (!engraved) {
+      delete old.bag.runes;
+      delete old.bag.shards;
+    }
+    assert.deepEqual(H.restore(JSON.stringify(old)), s);
+  }
+  delete s.bag.gear.star;
+  delete s.bag.runes.star;
+  assert.equal(H.restore(JSON.stringify(s)), null);
+});
+
 test('rank and best trial stars grant limited points, respec fully refunds spent points', () => {
   const s = H.create();
   act(s, 'talent', 'logistics');

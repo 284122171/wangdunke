@@ -12,6 +12,10 @@
     red:   'ffb167 f44b35 b61d30 6c1232',
     prism: 'fff0ff ff8fee f021b8 8515ce 313ab3',
     dusk:  '9c75ff 463590 251a55 0e143c',
+    leaf:  'eeff9c 6fdf65 18a35b 10503f',
+    bronze:'ffe8b4 f99957 b03f2b 6c2c23 f29855',
+    lava:  'fffbbb ffc838 ff5017 b40b17',
+    wave:  'cdffef 3cebd5 078ca4 123f82',
     fur:   'ffffff ffeace c9976c'
   };
   const paint = name => Object.hasOwn(materials, name) ? 'url(#fh-' + name + ')' : name;
@@ -232,6 +236,84 @@
     p('M50 14 60 40 86 50 60 60 50 86 40 60 14 50 40 40Z','ice',snow,2) +
     flat('M50 15V50L60 40ZM50 50H85L60 60ZM50 50V85L40 60ZM50 50H15L40 40Z','#174bdc') +
     dot(50,50,13,'sea',cyan,2) + star(50,50,17) + star(78,22,9);
+
+  // Regional trophies. Silhouettes and accents echo each landscape.
+  icons.thorn = group('rotate(36 50 50)',
+    line('M6 54 50 71 94 54',ink,5) + line('M6 54 50 71 94 54',snow,2) +
+    p('M42 32H58L56 71 61 92 39 96 44 72Z','wood') +
+    p('M39 84 59 80 62 93 38 97ZM41 60H59V70H41Z','gold',ink,2) +
+    mirror(p('M46 26 27 23 30 31 14 35 6 27 8 42 3 57 18 51 25 39 23 50 45 41Z','leaf') +
+      line('M9 50Q18 34 40 33','#dbfd84',3) +
+      p('M28 31 21 18 36 27Z','gold',ink,2) + dot(9,52,4,'gold',ink,2)) +
+    line('M50 16V59',dark,7) + line('M50 16V59',brass,3) +
+    p('M50 2 62 23 50 18 38 23Z','metal') + flat('M50 5V16L59 20Z',snow) +
+    p('M50 29 63 40 50 56 37 40Z','gold') +
+    p('M50 35 56 40 50 48 44 40Z','leaf',ink,1.6) + star(51,38,8));
+
+  icons.copper =
+    p('M23 18H77L85 43 72 66 76 84 50 94 24 84 28 66 15 43Z','steel') +
+    p('M28 9Q50 17 72 9L68 27 50 36 32 27Z','bronze') +
+    flat('M35 16Q50 20 65 16L50 30Z',ink) +
+    [0,11,22].map(y=>group('translate(0 '+y+')',
+      p('M26 48 50 55 74 48 72 60 50 69 28 60Z','bronze',ink,2) +
+      line('M30 53 50 60 70 53','#ffce86',2.6))).join('') +
+    mirror(p('M4 45V25L16 13 33 16 40 35 21 54Z','bronze') +
+      p('M4 36 15 37 27 30 31 38 17 47 4 45Z','gold',dark,2) +
+      line('M9 28 18 19 27 20','#ffe5b0',3) + dot(18,28,3,brass,dark,1.5) +
+      p('M22 38 33 29 50 38 50 64 23 53Z','bronze') +
+      line('M27 41 42 49','#ffdb9c',3)) +
+    p('M50 32 62 38V52L50 60 38 52V38Z','gold') +
+    dot(50,45,8,ink) + dot(50,45,5,'wave') + star(49,44,6) + star(80,20,9);
+
+  icons.bone = group('rotate(-18 50 50)',
+    dot(50,58,30,'none',ink,20) + dot(50,58,30,'none','bronze',14) +
+    line('M21 67Q32 98 65 87M71 79 78 68','#fff2ad',4) +
+    mirror(p('M25 43 11 48 16 61 31 57Z','gold',ink,2) +
+      p('M27 26Q13 29 14 9Q1 28 24 40Z','fur',ink,2.6)) +
+    p('M21 32Q21 7 50 6Q79 7 79 32L74 48 65 51 61 61H39L35 51 26 48Z','fur') +
+    mirror(p('M28 32 45 36Q45 50 31 44Z','dusk',ink,2) +
+      dot(37,39,3,cyan) + line('M44 60V54M27 27 33 18','#926338',2.6)) +
+    flat('M50 42 55 51 50 49 45 51Z',ink) +
+    p('M50 10 59 20 50 31 41 20Z','gold',dark,2) +
+    p('M50 14 55 20 50 26 45 20Z','prism',ink,1.6) + star(52,18,7) + star(77,75,10));
+
+  icons.ember = group('translate(46 54) rotate(-33) scale(.87)',
+    p('M-32 7H6L-8 22H-16L-24 39-41 32Z','bronze') +
+    line('M-25 15-32 30',ink,4) +
+    p('M-49-11-36-23-10-19 3-26 43-21V21H-42L-49 12Z','steel') +
+    p('M-38-19-17-15V14L-39 17ZM-9-17H40V14H-9Z','lava',ink,2) +
+    p('M-13-22 3-24 10-7 3 17H-12L-5-3ZM10-21H20L27-5 19 18H10L16-3Z','bronze') +
+    p('M25-26 44-21 54-28V25L42 18 25 22 32-2Z','bronze') +
+    line('M38-14V11',brass,4) + line('M48-16V12',ink,5) +
+    dot(-27,0,16,'steel',ink,3) + dot(-27,0,12,'red',brass,2) +
+    p('M-29 9Q-37 5-34-5L-30-1Q-23-6-26-11Q-11 4-26 10L-27 3Z','gold',dark,1.3) +
+    p('M54-14 63-19 59-7 72-1 61 4 66 12 54 9Z','lava',dark,2) +
+    star(56,-2,13) + star(14,-31,8,brass));
+
+  icons.tide =
+    p('M23 27 32 13Q50 21 68 13L77 27 71 81 50 94 29 81Z','sea') +
+    p('M26 11 50 28 74 11 71 27 50 42 29 27Z','metal') +
+    [0,12,24].map(y=>group('translate(0 '+y+')',
+      p('M25 43Q35 54 50 47Q65 54 75 43L70 59 50 68 30 59Z','wave',blue,2.4) +
+      line('M32 54 50 61 68 54',cyan,2.6))).join('') +
+    mirror(p('M36 34 17 7 16 21 3 17 8 34 3 39 12 57 26 44Z','wave') +
+      line('M10 26 22 36M12 41 17 43M21 19 28 30',snow,2.5) +
+      p('M50 36 31 24 18 38 28 51 50 63Z','sea',ink,2.2) +
+      p('M50 43 37 36 20 32 26 46 37 50 50 61Z','gold',ink,2.2) +
+      line('M28 39 44 47','#fff8bb',2.4)) +
+    p('M50 25 64 39 59 55 50 66 41 55 36 39Z','wave') +
+    dot(50,43,10,'fur',brass,2.5) + dot(47,40,4,snow) + star(45,38,8) + star(78,24,10);
+
+  icons.star =
+    mirror(line('M16 7Q25 24 48 28',ink,9) + line('M16 7Q25 24 48 28',brass,5) +
+      line('M17 13 22 9M25 22 30 16M37 27 40 21',brown,2.5)) +
+    dot(50,28,12,'gold',ink,3) + dot(50,28,6,'prism',dark,2) +
+    p('M18 26Q4 72 50 79Q83 80 92 44Q99 91 50 93Q-5 86 18 26Z','gold') +
+    line('M17 66Q25 83 46 87M71 84Q82 79 86 69',snow,3) +
+    p('M52 29 61 43 83 38 72 58 79 73 54 67 33 76 36 56 20 45 44 44Z','dusk') +
+    p('M52 24 61 44 81 51 62 58 51 81 42 59 22 51 43 44Z','gold',ink,2) +
+    p('M52 34 58 46 71 51 58 56 51 70 46 56 33 51 46 47Z','prism',dark,1.5) +
+    star(52,51,13) + star(80,20,11,brass) + star(93,31,5) + star(17,75,7);
 
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded',mount,{once:true});

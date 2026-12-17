@@ -447,3 +447,190 @@ dialog #notice {position:fixed;top:auto;bottom:calc(5% + var(--safe-bottom))}
 
 .vitals {position:relative}
 .vitals:after {content:attr(data-rank);position:absolute;left:2.21em;bottom:-.51em;background:var(--sea) padding-box,var(--rim) border-box;border:2px solid transparent;border-radius:4px 4px 50% 50%;min-width:1.45em;line-height:1.38;color:#ffeba4;font-size:.79em}
+
+/* Snowfield role-playing HUD */
+#duel {position:fixed;inset:0;z-index:30}
+.life .mana {height:.45em}
+#manaFill {background:linear-gradient(#b2fbff,#26c3ff,#0971cd)}
+.trailGoal {pointer-events:auto;padding:.24em .6em .24em .26em;gap:.5em}
+.trailGoal button:first-child {display:grid;justify-items:center;color:var(--cream);font-size:.82em;gap:.05em}
+.trailGoal button+button {padding:.25em .35em .25em .6em;border-left:1px solid #70aecc69;text-align:left;text-shadow:var(--shadow)}
+.trailGoal small {font-size:.8em}
+.trailGoal b {line-height:1.4}
+.radar,.fieldShortcuts {position:absolute;z-index:2;right:max(var(--inset),env(safe-area-inset-right));top:calc(var(--high) + 4.5em)}
+.radar,.fieldShortcuts button {border-radius:13px;border:2px solid transparent;
+  background:var(--field-panel) padding-box,var(--rim) border-box;box-shadow:0 3px 6px #06285255;text-shadow:var(--shadow);overflow:hidden}
+.radar canvas {display:block;width:clamp(95px,12vw,173px);aspect-ratio:4/3;height:auto;pointer-events:none}
+#zone {display:block;font-size:.8em;color:#8cffce;padding:.33em .15em}
+#zone.danger {color:#ffbb8e}
+.fieldShortcuts {display:flex;gap:.5em;flex-direction:column;left:max(var(--inset),env(safe-area-inset-left));right:auto;top:calc(var(--high) + 8.9em)}
+.fieldShortcuts button {display:flex;align-items:center;gap:.27em;width:fit-content;padding:.25em .58em .25em .23em;color:#ffe49e;font-size:.92em}
+.fieldShortcuts i {display:grid;place-items:center;width:1.92em;height:1.92em;font-style:normal}
+.fieldShortcuts i .art {width:100%}
+.fieldShortcuts svg {color:var(--ice);width:1.55em;height:1.55em}
+#drink {touch-action:none}
+#drink i {color:#ffdfce;background:radial-gradient(circle,#fa6756,#af2929 60%,transparent 65%)}
+#drink.cooling {filter:grayscale(.65)}
+#use {right:0;bottom:calc(var(--control)*1.23);top:auto}
+#skill1,#skill2 {width:calc(.86 * var(--control));font-size:calc(.155 * var(--control));color:#fff;
+  background:radial-gradient(ellipse at 50% 6%,#a8e3ff,transparent 65%),radial-gradient(circle,#285780,#020d31 75%) padding-box,var(--rim) border-box}
+#skill1 {right:calc(1.05 * var(--control));bottom:calc(.96 * var(--control))}
+#skill2 {right:calc(.68 * var(--control));bottom:calc(1.93 * var(--control))}
+#skill1 svg,#skill2 svg {color:var(--aura);filter:drop-shadow(0 2px 1px #091036) drop-shadow(0 0 4px var(--aura))}
+.moves kbd {position:absolute;top:-6%;left:0;font:800 1em Arial;padding:.12em .28em;background:#112f51;border:1px solid var(--cream);border-radius:6px}
+.meet {display:flex;align-items:center;gap:16px}
+.meet canvas {width:25%;background:radial-gradient(#7cdcf398,#205f85aa 60%,#21557800 71%)}
+.meet p {flex:1}
+.townService,.npcGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
+#bigMap {display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:crosshair;border-radius:13px;outline:1px solid #63a5c7}
+.questBox.tracked {border-color:#dfa952;background:linear-gradient(115deg,#66573962,#112e44)}
+.spellRow>span {width:3em;height:3em;display:grid;place-items:center;flex:none;background:#081d37;border:1px solid;border-radius:50%}
+.spellRow svg {width:1.84em;height:1.84em}
+.spellRow>div {flex:1}
+@media (pointer:coarse) {.moves kbd {display:none}}
+@media(max-width:930px) {
+  #directionHint {bottom:calc(var(--low) + 1.9vw + 2.93 * var(--control))}
+}
+@media(max-width:720px) and (min-height:490px), (max-aspect-ratio: 21/20) {
+  .radar {top:calc(var(--high) + 4.17em)}
+  .radar canvas {width:clamp(83px,28.6vw,139px)}
+  .fieldShortcuts {flex-direction:row;top:calc(var(--high) + 12.1em)}
+  .fieldShortcuts button {flex-direction:column;gap:0;font-size:.86em;padding:.3em .56em;border-radius:11px}
+  .trailGoal b {font-size:.89em}
+}
+@media(max-height:680px) {
+  #directionHint {display:none}
+  .fieldShortcuts {top:calc(var(--high) + 12em)}
+}
+@media(max-height:500px) {
+  .fieldShortcuts {top:calc(var(--high) + 8.6em);gap:.4em;flex-direction:row}
+  .fieldShortcuts button {flex-direction:column;font-size:.87em;gap:0;padding:.23em .48em}
+  .radar {top:calc(var(--high) + 4.1em)}
+  .radar canvas {width:79px}
+}
+
+.hunts {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#content .hunts button {padding:.25em;font-size:clamp(11px,3.5vw,14px)}
+@media(max-height:680px) and (min-height:490px) {
+  #wild .supply {display:none}
+  .trailGoal {top:calc(var(--high) + 4.4em)}
+  .fieldShortcuts {top:calc(var(--high) + 8.8em)}
+}
+@media(max-height:590px) and (min-height:490px) {
+  #wild {--control:clamp(55px,11dvh,64px);--high:max(var(--safe-top),9px);font-size:12px}
+  .fieldShortcuts {top:calc(var(--high) + 8.65em)}
+  .fieldShortcuts button {flex-direction:row;gap:.2em;font-size:10px;padding:.3em}
+  .fieldShortcuts i {width:1.5em;height:1.5em}
+  #skill2 {bottom:calc(1.89 * var(--control))}
+}
+
+
+#worldGate {background:linear-gradient(#157a78,#12445b) padding-box,var(--rim) border-box}
+#panel[data-page="regions"] {width:min(540px,96vw)}
+.regionGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.regionCard {position:relative;border-radius:15px;overflow:hidden;text-align:left;background:linear-gradient(135deg,#164461,#09223e);
+  border:2px solid #397498;box-shadow:0 3px 5px #0004;white-space:normal}
+.regionCard.present {border-color:#ffd568}
+.regionCard canvas {display:block;width:100%;height:auto;aspect-ratio:5/2}
+.regionCard span,.regionCard em {text-shadow:var(--shadow)}
+.regionCard>span {position:absolute;top:0;left:0;color:#fff;padding:6px 8px;line-height:1.1;
+  background:linear-gradient(115deg,#001529ec,#042e50a6);border-bottom-right-radius:12px}
+.regionCard>em {position:absolute;bottom:calc(3.4em + 10px);right:0;padding:4px 9px;
+  font-size:.86em;font-style:normal;color:#fff5b6;background:#0c2639de;border-radius:10px 0 0 10px}
+.regionCard strong {display:flex;align-items:center;justify-content:center;gap:.4em;line-height:1.1;font-size:.96em}
+.regionCard .gearIcon {width:2em;height:2em}
+#content .regionCard small {text-align:center;padding:0 0 7px;line-height:1.4}
+.regionCard:first-child {grid-column:1/-1;isolation:isolate;min-height:4.35em;font-size:1em}
+.regionCard:first-child canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.77)}
+.regionCard:first-child em {bottom:50%;translate:0 50%;font-size:.94em}
+.regionCard:first-child strong {position:absolute;left:8px;bottom:9px;font-size:.87em;text-shadow:0 1px 3px #001432,0 0 6px #00142d}
+@media(max-width:460px) {
+  #panel[data-page="regions"] #content {padding:11px}
+  .regionGrid {gap:7px;font-size:clamp(12px,3.6vw,16px)}
+  .regionCard>em {bottom:calc(3.35em + 8px);font-size:.88em;padding:3px 7px}
+  .regionCard>span {padding:4px 7px}
+}
+
+.collection {display:flex;align-items:center;justify-content:space-between;color:#cce9f8;background:#051c33;
+  padding:.6em .75em;border-radius:10px;gap:.65em;font-size:.85em}
+.collection b {color:#ffe18b}
+html:lang(en) {font-family:system-ui,"Segoe UI",Arial,sans-serif}
+html:lang(en) #panel h2 {font-size:clamp(16px,4.5vw,21px);letter-spacing:.01em;text-align:center;max-width:calc(100% - 102px);line-height:1.1}
+html:lang(en) #panel .box button:not(.round),
+html:lang(en) #content>button:not(.round),
+html:lang(en) #panel :is(.navBtn,.cyan,.gold,.red) {white-space:normal;overflow-wrap:anywhere}
+html:lang(en) .trailGoal {max-width:min(320px,62vw)}
+html:lang(en) .trailGoal button+button {white-space:normal;min-width:0}
+html:lang(en) .trailGoal b {font-size:.85em}
+html:lang(en) .trailGoal small {font-size:.77em}
+html:lang(en) .trailGoal button:first-child {font-size:.75em}
+html:lang(en) .moves button {line-height:1}
+html:lang(en) .moves b {letter-spacing:-.02em}
+html:lang(en) .radar span {font-size:.72em}
+html:lang(en) .regionCard>span {font-size:.94em}
+html:lang(en) .regionCard > em {font-size:.78em;bottom:calc(4em + 7px)}
+html:lang(en) .regionCard:first-child em {bottom:50%}
+html:lang(en) .regionCard:first-child strong {font-size:.78em}
+html:lang(en) .regionCard small {font-size:.74em!important}
+html:lang(en) .questBox .row>div {min-width:0}
+html:lang(en) .npcGrid .navBtn {padding:.45em}
+html:lang(en) #directionHint {max-width:94vw;white-space:normal;text-align:center}
+html:lang(en) .questText b {font-size:.85em}
+html:lang(en) .brand {letter-spacing:0;font-size:.94em}
+html:lang(en) #world .plaque {letter-spacing:0}
+html:lang(en) .trailGoal button:first-child {line-height:1.25}
+@media(max-width:720px) and (min-height:490px) {
+  html:lang(en) #zone {max-width:28.6vw;white-space:normal}
+  html:lang(en) .fieldShortcuts {font-size:.95em;top:calc(var(--high) + 13.55em)}
+  html:lang(en) .trailGoal {max-width:61vw}
+  html:lang(en) .regionCard > em {padding:.15em .47em}
+  html:lang(en) .collection {font-size:.76em}
+  html:lang(en) .collection b {flex-shrink:0}
+  html:lang(en) nav button {font-size:clamp(10px,3.25vw,15px)}
+}
+@media(max-height:680px) and (min-height:490px) {
+  html:lang(en) .fieldShortcuts {top:calc(var(--high) + 9.85em)}
+}
+@media(max-width:359px) {
+  html:lang(en) .trailGoal {font-size:.95em}
+  html:lang(en) .fieldShortcuts {gap:.36em}
+  html:lang(en) .trailLinks {gap:4px}
+  html:lang(en) .life>span {width:6.45em}
+  html:lang(en) .regionGrid {gap:5px}
+  html:lang(en) .regionCard small {font-size:9px!important}
+}
+html:lang(en) #bag:after {content:'Bag'}
+html:lang(en) #trials:after {content:'Dungeons';font-size:clamp(10px,1vw,14px);right:0}
+html:lang(en) .fieldShortcuts button {min-width:0}
+html:lang(en) #zone {white-space:normal}
+@media(max-height:590px) and (min-height:490px) {
+  html:lang(en) .fieldShortcuts button {min-width:38px;min-height:36px;flex-direction:column;gap:1px}
+}
+@media(max-width:580px) and (max-height:489px) {
+  #wild .fieldShortcuts {top:calc(var(--high) + 8.4em)}
+  #wild .fieldShortcuts button {font-size:9px}
+  #wild .fieldShortcuts .art {width:1.5em}
+  html:lang(en) #zone {max-width:79px}
+}
+/* Camp sheets. Only the crew portrait uses the large frame in this row. */
+#content .portraitRow .hudLabel .art {width:1.5em}
+#content .portraitRow .line .round {padding:0}
+#content .saveWarning {color:#ffdf9f}
+@media (max-width:380px) {
+  #content .portraitRow {gap:.4em}
+  #content .portraitRow>.art {width:3.45em}
+  #content .portraitRow .line {gap:.42em}
+}
+@media (max-width:315px) {
+  html[lang=en] #content .portraitRow {display:grid;grid-template-columns:auto 1fr}
+  html[lang=en] #content .portraitRow .line {grid-column:1/-1}
+  html[lang=en] #content .row button {padding-inline:.5em}
+}
+#content .wallet {flex-wrap:wrap}
+html[lang=en] #content .actionGroup button,
+html[lang=en] #content>button {white-space:normal;overflow-wrap:anywhere}
+html[lang=en] #content .actionGroup button {min-width:0;padding-inline:.5em}
+/* Separate the three tap targets even when a route has a long name. */
+html[lang=en] .chart button:nth-of-type(1) {left:2%;top:56%}
+html[lang=en] .chart button:nth-of-type(2) {left:50%;top:9%;translate:-50%}
+html[lang=en] .chart button:nth-of-type(3) {right:2%;top:46%}

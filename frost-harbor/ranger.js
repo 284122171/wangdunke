@@ -189,8 +189,53 @@
     const overhead = Math.max(0,(-dy-0.8)*5);
     const reach = Math.hypot(37*side,30*dy) + 14*overhead;
     const shoulder = Math.min(1,Math.max(0,-1.6*dy-0.3));
-    const gx = 1.8 + 7*shoulder - 4*fire*Math.cos(angle);
+    const gx = 1.8 + 7*shoulder - 4*fire*Math.cos(angle) + (weapon==='thorn'&&!chop?3*side:0);
     const gy = -31 + lift*1.2 - fire*2 - 3*fire*Math.sin(angle);
+    function thorn() {
+      const vine=shade(0,-6,0,6,'#d5ff7b','#52af52','#145344');
+      const leaf=shade(16,-8,29,-17,'#056749','#7edc42','#fff89c');
+      // Releasing the string straightens the two recurved limbs.
+      const draw=8+14*fire;
+      limb(15,-18,draw,-1,15,18,2.4,'#194632');
+      limb(15,-18,draw,-1,15,18,1,'#f1ffb6');
+      path('M-11-4L14-4L28 0L11 4L5 9L1 10L2 3L-10 5Z',brown);
+      path('M-6-3H26V1H-3Z',vine);
+      for (const sign of [-1,1]) {
+        c.save();c.scale(1,sign*.82);c.rotate(fire*.18);
+        path('M21 1Q28-10 14-23L20-20L20-24L28-14L32-17L30-8L34-10L28 1Z',leaf,ink,1.35);
+        path('M23 0Q28-10 17-20L23-16L28-8L26 0Z','#caff80',null);
+        path('M19-4L25-8L31-4L27-1Z',brass,leather,1);
+        oval(26,-5,2.3,2.4,'#5fffc3','#115551',1);
+        c.restore();
+      }
+      path('M6-3H33L32 2H6Z',brass);
+      path('M8 0H41',null,'#1c6c4b',2.6);
+      path('M8-1H41',null,'#effdaf',1.1);
+      path('M32-5L45 0L32 5L35 0Z',vine,ink,1.1);
+      path('M34-4L44 0L36-1Z',cream,null);
+      path('M3-3L-2-9L9-5L14-2L14 1Z',vine);
+    }
+    function ember() {
+      const slag=shade(0,-10,0,10,'#dc8259','#553648','#272035','#6d3034');
+      const lava=shade(0,-8,0,8,'#ff6224','#ffe934','#fffcc9','#ff7a14','#e32622');
+      path('M-12-6L2-4H34V5H4L-10 7Z',slag);
+      path('M3 2H10L7 10H1Z',brown);
+      path('M-5-8L7-12L15-6L27-8L32-12L40-10V10L32 12L27 8L10 6L3 8L-4 4Z',slag);
+      path('M5-5L16-7H34V7H16L5 4Z',lava,'#7b201f');
+      for(const x of [12,19,26]){
+        c.save();c.translate(x,0);
+        path('M-3-8H1L5 7H1Z',slag);
+        path('M-3-7L1 6',null,'#ffbd47',.9);
+        c.restore();
+      }
+      path('M-3-6L4-14L12-6L9-1L3 4L-4 0Z',brass);
+      path('M4-11L9-6L4 0L-1-6Z',lava,ink,1);
+      path('M30-10L35-13L41-10V10L35 13L30 10L33 4V-4Z',slag);
+      path('M30-9L34-6L32 0L34 6L30 9',null,honey,1.8);
+      oval(40,0,3.5,9.6,'#f89928',ink);
+      oval(40,0,2.3,7.9,'#962528',leather,.7);
+      oval(40,0,1.5,6,fire>.1?'#fffbd4':'#ff7517');
+    }
     function gun() {
       c.save();
       c.translate(gx,gy);
@@ -201,6 +246,10 @@
         path('M23-4Q32-8 33-16Q40-3 30 14L23 11 27 5 25 2Z',metal);
         path('M31-9Q34-2 28 12',null,cream,1.6);
         path('M24-4H30V4H24Z',brass);
+      } else if (weapon==='thorn' || weapon==='ember') {
+        c.scale(reach/37,1);
+        if (weapon==='thorn') thorn();
+        else ember();
       } else {
         c.scale(reach/37,1);
         const magic = weapon==='aurora', heavy = weapon==='cannon' || magic;
@@ -291,10 +340,17 @@
       c.save();
       c.translate(gx,gy);
       c.rotate(angle);
-      c.translate(reach,0);
+      c.translate(reach*(weapon==='thorn'?1.2:weapon==='ember'?1.1:1),0);
       c.scale(0.4+fire,0.4+fire);
       c.globalAlpha*=Math.min(1,fire*2);
-      const color=weapon==='aurora'?'#ff68ff':weapon==='cannon'?'#78fcff':'#ffb529';
+      const color=weapon==='thorn'?'#8dff68':weapon==='ember'?'#ff4924':
+        weapon==='aurora'?'#ff68ff':weapon==='cannon'?'#78fcff':'#ffb529';
+      if(weapon==='ember') {
+        path('M-3-5L11-10L10-6L28-3L16 0L21 7L8 5L6 10L-3 4Z','#ff411aab',null);
+        path('M-1-4L23-2L12 1L16 5L-2 3Z',honey,null);
+      } else if(weapon==='thorn') {
+        path('M-1 0L11-8L7-2L25 0L7 2L11 8Z','#119d6d',null);
+      }
       path('M-2 0 4-7 5-2 17-1 10 2 12 7 5 4 1 8Z',color,null);
       path('M0 0 5-3 4-1 12-1 6 1 5 4Z',cream,null);
       c.restore();
